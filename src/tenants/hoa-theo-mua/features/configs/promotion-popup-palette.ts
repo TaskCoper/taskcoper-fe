@@ -275,6 +275,9 @@ export const isSafeHref = (href: string): boolean => {
   const value = href.trim()
   if (!value) return true
 
+  // Parser URL bỏ tab và xuống dòng, nên "/\t/host" được trình duyệt đọc là "//host".
+  if (/[\t\n\r]/.test(value)) return false
+
   // Blocks protocol-relative and backslash-variant URLs from hijacking the host.
   if (/^[/\\]{2}/.test(value)) return false
   if (value.startsWith('/')) return true

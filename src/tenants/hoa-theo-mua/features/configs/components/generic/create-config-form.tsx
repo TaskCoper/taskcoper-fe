@@ -123,6 +123,8 @@ export default function CreateConfigForm({
   })
 
   const watchedValidations = (watch('value.validations') ?? []) as Array<Record<string, unknown>>
+
+  const addableRules = availableRules.filter((rk) => !watchedValidations.some((v) => rk in v))
   const watchedOptions = (watch('value.options') ?? []) as InputOption[]
 
   const getDefaultValueForType = (type: InputType): unknown => {
@@ -711,23 +713,23 @@ export default function CreateConfigForm({
         <FieldGroup className='gap-2'>
           <div className='flex items-center justify-between'>
             <FieldLabel className='font-semibold'>{t('configsPage.dialog.validationsSection')}</FieldLabel>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button type='button' variant='ghost' size='sm'>
-                  <Plus className='size-3.5' />
-                  {t('configsPage.dialog.addRule')}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align='end'>
-                {availableRules
-                  .filter((rk) => !watchedValidations.some((v) => rk in v))
-                  .map((rk) => (
+            {addableRules.length > 0 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button type='button' variant='ghost' size='sm'>
+                    <Plus className='size-3.5' />
+                    {t('configsPage.dialog.addRule')}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align='end'>
+                  {addableRules.map((rk) => (
                     <DropdownMenuItem key={rk} onClick={() => addValidationRule(rk)}>
                       {t(`configsPage.dialog.validationRules.${rk}`)}
                     </DropdownMenuItem>
                   ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </div>
 
           {validationFields.map((valField, index) => {

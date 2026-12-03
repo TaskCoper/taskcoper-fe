@@ -190,12 +190,15 @@ function ConfigsPageContent() {
   const productCollectionItems = useMemo<CategoryEditorItem[]>(
     () =>
       productCollectionConfigs.length > 0
-        ? productCollectionConfigs.map((config) => ({
-            key: config.key,
-            label: productCollectionKeySuffix(config.key),
-            config,
-            mono: true
-          }))
+        ? productCollectionConfigs
+            // Tạm ẩn tab "Hoa theo dịp": web đã gỡ khối này và tắt route /occasions. Xoá dòng filter để hiện lại.
+            .filter((config) => config.key !== 'products.occasions')
+            .map((config) => ({
+              key: config.key,
+              label: productCollectionKeySuffix(config.key),
+              config,
+              mono: true
+            }))
         : [
             {
               key: `new:${NEW_PRODUCT_COLLECTION}`,

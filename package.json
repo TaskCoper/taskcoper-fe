@@ -22,7 +22,8 @@
     "i18n:unused:fix": "node scripts/i18n-find-unused.mjs --fix",
     "i18n:verify": "yarn run i18n:extract:check && yarn run i18n:status && yarn run i18n:check && yarn run i18n:lint && yarn run i18n:types",
     "verify:image-viewport": "node scripts/verify-image-viewport.mjs",
-    "check": "yarn run lint && yarn run i18n:verify && yarn run verify:image-viewport && tsc -b",
+    "verify:promotion-href": "node scripts/verify-promotion-href.mjs",
+    "check": "yarn run lint && yarn run i18n:verify && yarn run verify:image-viewport && yarn run verify:promotion-href && tsc -b",
     "docker:build": "docker compose -f .docker/docker-compose.yml build --no-cache && docker compose -f .docker/docker-compose.yml up -d"
   },
   "lint-staged": {
