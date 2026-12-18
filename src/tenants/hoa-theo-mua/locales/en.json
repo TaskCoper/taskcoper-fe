@@ -2303,7 +2303,26 @@
     }
   },
   "configsPage": {
+    "aiProxy": {
+      "readOnly": "View only",
+      "models": {
+        "title": "AI models",
+        "defaultModel": "Default model",
+        "imageGenModel": "Image generation model"
+      },
+      "fingerprint": {
+        "title": "Simulated browser identity",
+        "impersonate": "Browser impersonation",
+        "userAgent": "User agent",
+        "deviceId": "Device ID"
+      },
+      "behavior": {
+        "title": "Conversation handling",
+        "deleteConversation": "Delete conversation automatically"
+      }
+    },
     "category": {
+      "aiProxy": "AI connection",
       "orderSlots": "Order time slots",
       "banners": "Promotional banners",
       "productCollections": "Product collections",

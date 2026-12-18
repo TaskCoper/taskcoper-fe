@@ -1,7 +1,10 @@
 import { useMemo } from 'react'
+import { isAiProxyBehaviorKey, isAiProxyFingerprintKey, isAiProxyModelsKey } from '../../ai-proxy-palette'
 import { resolveEditor } from '../../config-registry'
 import { safeJsonParse } from '../../palette-shared'
 import { InputType, type Config } from '../../types'
+import AiProxyBehaviorRow from '../settings/ai-proxy-behavior-row'
+import AiProxyReadOnlyRow from '../settings/ai-proxy-readonly-row'
 import DocumentEntryRow from '../settings/document-entry-row'
 import SettingRow from '../settings/setting-row'
 import { useConfigRow } from '../settings/use-config-row'
@@ -49,6 +52,19 @@ function PrimitiveRow({ config, onEdit }: ConfigFieldRowProps) {
   return <SettingRow config={config} row={row} onEdit={onEdit} />
 }
 
+/** Record `ai_proxy.*` do dịch vụ AI proxy quản lý nên có hiển thị riêng; còn lại chọn theo shape của record. */
+function ConfigRowBody({ config, onEdit }: ConfigFieldRowProps) {
+  if (isAiProxyModelsKey(config.key)) return <AiProxyReadOnlyRow config={config} kind='models' />
+  if (isAiProxyFingerprintKey(config.key)) return <AiProxyReadOnlyRow config={config} kind='fingerprint' />
+  if (isAiProxyBehaviorKey(config.key)) return <AiProxyBehaviorRow config={config} />
+
+  return config.value?.inputType === InputType.json ? (
+    <DocumentRow config={config} onEdit={onEdit} />
+  ) : (
+    <PrimitiveRow config={config} onEdit={onEdit} />
+  )
+}
+
 /**
  * Một config record trong panel của category. Chỉ là lớp điều phối mỏng:
  *   `useConfigRow`     - state form, validate, mutation, mở khoá secret, đăng ký dirty
@@ -61,11 +77,7 @@ function PrimitiveRow({ config, onEdit }: ConfigFieldRowProps) {
 export default function ConfigFieldRow({ config, onEdit }: ConfigFieldRowProps) {
   return (
     <ConfigErrorBoundary configKey={config.key} label={config.value?.label} resetKey={config} className='my-2'>
-      {config.value?.inputType === InputType.json ? (
-        <DocumentRow config={config} onEdit={onEdit} />
-      ) : (
-        <PrimitiveRow config={config} onEdit={onEdit} />
-      )}
+      <ConfigRowBody config={config} onEdit={onEdit} />
     </ConfigErrorBoundary>
   )
 }

@@ -2303,7 +2303,26 @@
     }
   },
   "configsPage": {
+    "aiProxy": {
+      "readOnly": "Chỉ xem",
+      "models": {
+        "title": "Model AI",
+        "defaultModel": "Model mặc định",
+        "imageGenModel": "Model tạo ảnh"
+      },
+      "fingerprint": {
+        "title": "Danh tính trình duyệt giả lập",
+        "impersonate": "Giả lập trình duyệt",
+        "userAgent": "User agent",
+        "deviceId": "Device ID"
+      },
+      "behavior": {
+        "title": "Xử lý hội thoại",
+        "deleteConversation": "Tự động xóa hội thoại"
+      }
+    },
     "category": {
+      "aiProxy": "Kết nối AI",
       "orderSlots": "Khung giờ nhận đơn",
       "banners": "Banner khuyến mãi",
       "productCollections": "Bộ sưu tập sản phẩm",

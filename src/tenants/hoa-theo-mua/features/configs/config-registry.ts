@@ -1,3 +1,4 @@
+import { AI_PROXY_GROUP } from './ai-proxy-palette'
 import {
   B2B_SERVICES_GROUP,
   b2bServicesKeySuffix,
@@ -111,6 +112,13 @@ export const CONFIG_CATEGORIES: readonly ConfigCategory[] = [
     order: 20,
     isSynthesised: false
   },
+  {
+    id: 'ai-proxy',
+    section: 'automation',
+    labelKey: 'configsPage.category.aiProxy',
+    order: 30,
+    isSynthesised: false
+  },
 
   { id: 'nhanhvn', section: 'integrations', labelKey: 'configsPage.category.nhanhvn', order: 10, isSynthesised: false },
   { id: 'ahamove', section: 'integrations', labelKey: 'configsPage.category.ahamove', order: 20, isSynthesised: false },
@@ -174,7 +182,9 @@ export const LEGACY_SECTION_MAP: Readonly<Record<string, CategoryId>> = {
  */
 export const RENAMED_CATEGORY_IDS: Readonly<Record<string, CategoryId>> = {
   checkout: 'payment-methods',
-  'cards-calligraphy': 'card-sizes'
+  'cards-calligraphy': 'card-sizes',
+  // Trước đây group `ai_proxy` chưa khai báo nên hiện ở mục "Khác" với id tự sinh.
+  'other:ai_proxy': 'ai-proxy'
 }
 
 export const resolveRenamedCategory = (id: string | null | undefined): CategoryId | null => {
@@ -285,6 +295,7 @@ const RULES: readonly CategoryRule[] = [
   { rank: 4, category: 'b2b', match: groupIs(B2B_SERVICES_GROUP) },
   { rank: 4, category: 'postgen', match: groupIs(POSTGEN_GROUP) },
   { rank: 4, category: 'imagegen', match: groupIs(IMAGEGEN_GROUP) },
+  { rank: 4, category: 'ai-proxy', match: groupIs(AI_PROXY_GROUP) },
   { rank: 4, category: 'nhanhvn', match: groupIs(NHANHVN_GROUP) },
   { rank: 4, category: 'ahamove', match: groupIs(AHAMOVE_GROUP) },
   // Các group chung từ backend; slug lấy từ `systemConfigs.groups` trong tenant locales.
