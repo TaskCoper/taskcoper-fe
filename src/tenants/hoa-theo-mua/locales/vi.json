@@ -3246,6 +3246,11 @@
       "description": "Yêu cầu thất bại. Chưa có gì thay đổi - vui lòng thử lại.",
       "retry": "Thử lại"
     },
+    "brokenConfig": {
+      "title": "Config bị hỏng",
+      "description": "Dữ liệu của config này sai định dạng nên không hiển thị được. Các config khác vẫn dùng bình thường.",
+      "categoryDescription": "Có config trong mục này sai định dạng nên không hiển thị được. Các mục khác vẫn dùng bình thường."
+    },
     "nav": {
       "label": "Nhóm cấu hình",
       "searchPlaceholder": "Tìm nhóm và key…",

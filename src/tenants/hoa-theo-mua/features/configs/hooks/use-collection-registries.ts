@@ -113,7 +113,7 @@ export function useCollectionRegistries({
     [settingConfigs]
   )
   const maxWordsAcrossSizes = useMemo(
-    () => (cardSizesConfig ? maxWordsOfSizes(parseCardSizes(cardSizesConfig.value.value)) : 0),
+    () => (cardSizesConfig ? maxWordsOfSizes(parseCardSizes(cardSizesConfig.value?.value)) : 0),
     [cardSizesConfig]
   )
 

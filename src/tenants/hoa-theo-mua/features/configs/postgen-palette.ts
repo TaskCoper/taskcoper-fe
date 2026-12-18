@@ -82,11 +82,11 @@ export const toPostgenPlatform = (config: Config): PostgenPlatform => {
   const slug = postgenPlatformSlug(config.key)
 
   return {
-    ...parsePostgenPlatformMeta(config.value.description),
+    ...parsePostgenPlatformMeta(config.value?.description),
     slug,
     key: config.key,
-    label: config.value.label || slug,
-    html: parsePostgenHtml(config.value.value),
+    label: config.value?.label || slug,
+    html: parsePostgenHtml(config.value?.value),
     config
   }
 }

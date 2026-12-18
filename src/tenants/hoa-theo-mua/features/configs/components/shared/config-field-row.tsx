@@ -5,6 +5,7 @@ import { InputType, type Config } from '../../types'
 import DocumentEntryRow from '../settings/document-entry-row'
 import SettingRow from '../settings/setting-row'
 import { useConfigRow } from '../settings/use-config-row'
+import ConfigErrorBoundary from './config-error-boundary'
 
 interface ConfigFieldRowProps {
   config: Config
@@ -58,9 +59,13 @@ function PrimitiveRow({ config, onEdit }: ConfigFieldRowProps) {
  * category nào.
  */
 export default function ConfigFieldRow({ config, onEdit }: ConfigFieldRowProps) {
-  return config.value?.inputType === InputType.json ? (
-    <DocumentRow config={config} onEdit={onEdit} />
-  ) : (
-    <PrimitiveRow config={config} onEdit={onEdit} />
+  return (
+    <ConfigErrorBoundary configKey={config.key} label={config.value?.label} resetKey={config} className='my-2'>
+      {config.value?.inputType === InputType.json ? (
+        <DocumentRow config={config} onEdit={onEdit} />
+      ) : (
+        <PrimitiveRow config={config} onEdit={onEdit} />
+      )}
+    </ConfigErrorBoundary>
   )
 }

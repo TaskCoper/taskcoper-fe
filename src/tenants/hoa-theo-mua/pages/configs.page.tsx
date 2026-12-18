@@ -27,6 +27,7 @@ import EditorCallout from '../features/configs/components/settings/editor-callou
 import CategoryEditorPanel, {
   type CategoryEditorItem
 } from '../features/configs/components/shared/category-editor-panel'
+import ConfigErrorBoundary from '../features/configs/components/shared/config-error-boundary'
 import ConfigFieldRow from '../features/configs/components/shared/config-field-row'
 import ConfigsErrorState from '../features/configs/components/shared/configs-error-state'
 import ConfigsNav from '../features/configs/components/shared/configs-nav'
@@ -121,7 +122,6 @@ function ConfigsPageContent() {
   const renamedCategory = resolveRenamedCategory(categoryParam)
   const isUnknownCategory = Boolean(categoryParam) && !renamedCategory && !knownCategoryIds.has(categoryParam as string)
   const activeCategory = renamedCategory ?? (isUnknownCategory || !categoryParam ? DEFAULT_CATEGORY_ID : categoryParam)
-  const [dismissedUnknownCategory, setDismissedUnknownCategory] = useState(false)
 
   const categoryConfigs = useMemo(() => byCategory.get(activeCategory) ?? [], [byCategory, activeCategory])
 
@@ -316,7 +316,6 @@ function ConfigsPageContent() {
     (id: CategoryId) => {
       if (id === activeCategory) return
       void requestNavigation(() => {
-        setDismissedUnknownCategory(false)
         void setCategoryParam(id)
         void setKindFilter(null)
         finishEditor()
@@ -359,7 +358,13 @@ function ConfigsPageContent() {
   }
 
   const renderCategoryPanel = () => {
-    if (isConfigsError) return <ConfigsErrorState onRetry={retryCurrentCategory} />
+    if (isConfigsError) {
+      return (
+        <div className='flex flex-1 items-center justify-center p-6'>
+          <ConfigsErrorState className='max-w-md' onRetry={retryCurrentCategory} />
+        </div>
+      )
+    }
 
     if (isGettingConfigs) {
       return (
@@ -617,19 +622,31 @@ function ConfigsPageContent() {
         <ConfigsNav {...navProps} onSelect={selectCategory} className='hidden w-72 shrink-0 border-r lg:flex' />
 
         <div className='min-h-0 flex flex-col flex-1 overflow-y-auto'>
-          {isUnknownCategory && !dismissedUnknownCategory && (
+          {isUnknownCategory && !isGettingConfigs && !isConfigsError && (
             <div
               role='status'
               className='mb-4 flex items-center gap-3 rounded-lg border border-dashed bg-muted/40 px-3 py-2'
             >
               <p className='flex-1 text-xs text-muted-foreground'>{t('configsPage.categoryRemoved')}</p>
-              <Button type='button' variant='ghost' size='sm' onClick={() => setDismissedUnknownCategory(true)}>
+              <Button type='button' variant='ghost' size='sm' onClick={() => void setCategoryParam(null)}>
                 {t('common.button.close')}
               </Button>
             </div>
           )}
 
-          <div className='flex-1 flex'>{renderCategoryPanel()}</div>
+          <div className='flex-1 flex'>
+            {/* Lưới an toàn cuối: lỗi ở chính section (không nằm trong boundary của từng config) chỉ làm hỏng mục này, không sập cả trang. */}
+            <ConfigErrorBoundary
+              key={activeCategory}
+              configKey={activeCategory}
+              label={activeCategoryLabel}
+              resetKey={allConfigs}
+              description={t('configsPage.brokenConfig.categoryDescription')}
+              className='m-4 flex-1 self-start'
+            >
+              {renderCategoryPanel()}
+            </ConfigErrorBoundary>
+          </div>
 
           <UnsavedChangesBar />
         </div>

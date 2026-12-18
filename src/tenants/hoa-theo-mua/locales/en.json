@@ -3246,6 +3246,11 @@
       "description": "The request failed. Nothing has been changed - try again.",
       "retry": "Try again"
     },
+    "brokenConfig": {
+      "title": "Broken config",
+      "description": "This config's data is malformed and cannot be displayed. Other configs still work normally.",
+      "categoryDescription": "A config in this section is malformed and cannot be displayed. Other sections still work normally."
+    },
     "nav": {
       "label": "Configuration categories",
       "searchPlaceholder": "Search categories and keys…",
