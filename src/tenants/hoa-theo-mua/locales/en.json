@@ -228,7 +228,7 @@
       "updateImageHint": "Keep the current image or select a new PNG/JPG image up to 10 MB.",
       "updateSubmit": "Save changes",
       "words": "words",
-      "createSuccess": "Card template added successfully.",
+      "createSuccess": "Card template added. It is not in use yet - choose \"Set as in use\" to show it to customers.",
       "createFailed": "Could not add the card template. Please try again.",
       "updateSuccess": "Card template updated successfully.",
       "updateFailed": "Could not update the card template. Please try again.",
@@ -1696,6 +1696,7 @@
     "common": {
       "noCode": "No product code",
       "noData": "None",
+      "noPrice": "No price",
       "unnamed": "Unnamed product"
     },
     "action": {
@@ -3431,6 +3432,7 @@
       "usageDescription": "Only successfully paid orders are shown.",
       "updated": "Updated successfully.",
       "created": "Created successfully.",
+      "createdInactive": "Voucher created. It is turned off - switch on \"Apply\" to make it available to customers.",
       "generated": "Codes generated successfully.",
       "apiNotice": "This is a basic interface. Discount rules, usage limits, and conditions will connect after BE is complete.",
       "types": {
@@ -3703,7 +3705,7 @@
     },
     "paymentMethod": {
       "1": "VA (BaoKim)",
-      "6": "VNPayQR (SePay)"
+      "6": "VietQR (SePay)"
     },
     "detail": {
       "tab": {
@@ -3751,8 +3753,10 @@
       "voucherApplyTo": "Voucher applies to",
       "discountAmount": "Voucher discount",
       "remark": "Remark",
-      "orderTime": "Order time",
-      "tags": "Tags",
+      "orderTime": "Delivery date",
+      "deliverAsap": "As soon as possible (same day)",
+      "cardsFee": "Cards (included in product fee)",
+      "tags": "Delivery slot",
       "customerName": "Customer name",
       "customerPhone": "Customer phone",
       "receiverName": "Receiver name",

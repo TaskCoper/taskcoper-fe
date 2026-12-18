@@ -18,7 +18,8 @@ interface UploadFileWithToastParams {
 
 export const useUploadFileWithToast = (options?: Parameters<typeof useUploadFile>[0]) => {
   const { t } = useTenantTranslation()
-  const uploadMutation = useUploadFile(options)
+  // Toast lỗi do hook này hiện (thay đúng toast đang tải), nên tắt toast lỗi của useUploadFile để không báo hai lần.
+  const uploadMutation = useUploadFile({ onError: () => {}, ...options })
   const { uploadFileAsync } = uploadMutation
 
   const uploadFileWithToast = useCallback(
@@ -71,9 +72,11 @@ export const useUploadFileWithToast = (options?: Parameters<typeof useUploadFile
 
         return url
       } catch (error) {
-        toast.error(t('error.somethingWentWrong'), {
+        const response = (error as AxiosError<ErrorResponse>).response
+        toast.error(t('common.error.uploadFailed'), {
           id: toastId,
-          description: errorDescription?.(error) ?? (error as AxiosError<ErrorResponse>).response?.data?.detail
+          description:
+            errorDescription?.(error) ?? (response ? response.data?.detail : t('common.error.uploadNetworkFailed'))
         })
         return null
       }

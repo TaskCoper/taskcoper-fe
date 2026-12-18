@@ -54,8 +54,9 @@ export const useUploadFile = (
       return `${config.baseFileUrl}/${key}`
     },
     onError: (error) => {
-      toast(t('error.somethingWentWrong'), {
-        description: error.response?.data?.detail
+      // Không có response nghĩa là bucket không trả lời (mạng/CORS), không phải lỗi từ API.
+      toast.error(t('common.error.uploadFailed'), {
+        description: error.response ? error.response.data?.detail : t('common.error.uploadNetworkFailed')
       })
     },
     ...options
