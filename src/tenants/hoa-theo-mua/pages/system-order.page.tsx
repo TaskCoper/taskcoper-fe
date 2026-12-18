@@ -34,6 +34,7 @@ import {
   type DetailRow
 } from '../features/orders/components/detail/parts'
 import UpdateSystemOrderDialog from '../features/orders/components/update-system-order-dialog'
+import { useGetOrderTags } from '../features/configs/hooks/use-get-order-tags'
 import { useGetSystemOrder } from '../features/orders/hooks/use-get-system-order'
 import { useManualConfirmPayment } from '../features/orders/hooks/use-manual-confirm-payment'
 import { OrderStatus, OrderStatusLabel, OrderStatusStyle } from '../features/orders/types'
@@ -47,6 +48,7 @@ export default function SystemOrderPage() {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const { systemOrder: order, isGettingSystemOrder } = useGetSystemOrder({ id })
+  const { orderTagsConfig } = useGetOrderTags()
   const { manualConfirmPayment, isConfirmingPayment, canConfirmPayment } = useManualConfirmPayment()
 
   const [isEditing, setIsEditing] = useState(false)
@@ -77,7 +79,19 @@ export default function SystemOrderPage() {
   const currency = (value: number | null | undefined) => (value == null ? empty : vndFormatter.format(value))
   const bool = (value: boolean) => (value ? t('systemOrders.common.yes') : t('systemOrders.common.no'))
 
-  const items = order.details ?? []
+  // BE thêm ruy băng/giấy gói của bó hoa studio thành dòng riêng, đứng trước bó hoa; đẩy chúng xuống sau.
+  const accessoryIds = new Set(
+    (order.details ?? []).flatMap((item) =>
+      (item.snapshot?.productMetadata ?? []).flatMap((meta) => [
+        meta.ribbon?.id,
+        meta.wrappingPaper?.id,
+        ...(meta.additionCustome ?? []).map((material) => material.matId)
+      ])
+    )
+  )
+  const items = [...(order.details ?? [])].sort(
+    (a, b) => Number(accessoryIds.has(a.productId ?? undefined)) - Number(accessoryIds.has(b.productId ?? undefined))
+  )
   const orderCode = order.orderId?.split('-')[0]?.toUpperCase() ?? ''
   const customerName = order.fullName?.trim() || t('systemOrders.detail.untitled')
   const isPaid = order.status === OrderStatus.Paid || order.status === OrderStatus.FulfillmentFailed
@@ -90,21 +104,24 @@ export default function SystemOrderPage() {
       ? empty
       : t(`systemOrders.paymentMethod.${order.paymentMethod}`, { defaultValue: `#${order.paymentMethod}` })
 
+  const deliverySlotText = (order.tagsId ?? [])
+    .map((id) => orderTagsConfig?.options?.find((option) => option.value === id)?.label ?? `#${id}`)
+    .join(', ')
+
   const overviewRows: DetailRow[] = [
     // { label: 'systemOrders.detail.orderId', value: order.orderId, mono: true },
     { label: 'systemOrders.column.status', value: statusText },
     { label: 'systemOrders.column.createdAt', value: formatDateTime(order.createAt, 'dateTimeShort') },
     { label: 'systemOrders.detail.paymentMethod', value: paymentMethod },
     { label: 'systemOrders.detail.remark', value: text(order.remark) },
-    ...(order.orderTime
-      ? [
-          {
-            label: 'systemOrders.detail.orderTime',
-            value: formatDateTime(fromUnixSeconds(order.orderTime), 'dateTimeShort') || empty
-          }
-        ]
-      : []),
-    ...(order.tagsId?.length ? [{ label: 'systemOrders.detail.tags', value: order.tagsId.join(', ') }] : [])
+    {
+      label: 'systemOrders.detail.orderTime',
+      // orderTime chỉ mang ngày giao (0h); 0 là đơn giao gấp trong ngày.
+      value: order.orderTime
+        ? formatDateTime(fromUnixSeconds(order.orderTime), 'dateWithWeekday') || empty
+        : t('systemOrders.detail.deliverAsap')
+    },
+    ...(order.tagsId?.length ? [{ label: 'systemOrders.detail.tags', value: deliverySlotText }] : [])
   ]
 
   const customerRows: DetailRow[] = [
@@ -179,8 +196,15 @@ export default function SystemOrderPage() {
       ]
     : []
 
+  // productFee đã cộng tiền thiệp; tách riêng để đối chiếu với tổng các dòng sản phẩm.
+  const cardsTotal = items
+    .flatMap((item) => item.snapshot?.productMetadata ?? [])
+    .flatMap((metadata) => ([] as unknown[]).concat(metadata.snapShotCard ?? []) as { totalPrice?: number | null }[])
+    .reduce((sum, card) => sum + (card.totalPrice ?? 0), 0)
+
   const feeRows: DetailRow[] = [
     { label: 'systemOrders.column.productFee', value: currency(order.productFee) },
+    ...(cardsTotal > 0 ? [{ label: 'systemOrders.detail.cardsFee', value: currency(cardsTotal) }] : []),
     { label: 'systemOrders.column.shippingFee', value: currency(order.shippingFee) },
     { label: 'systemOrders.detail.vat', value: currency(order.vatFee) },
     ...voucherRows,

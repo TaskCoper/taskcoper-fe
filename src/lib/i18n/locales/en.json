@@ -312,6 +312,8 @@
     },
     "error": {
       "rebalancePositions": "Need to rebalance positions.",
+      "uploadFailed": "Couldn't upload the file",
+      "uploadNetworkFailed": "The file storage didn't respond. Check your connection and try again.",
       "uploadNoUrlReturned": "Upload did not return a URL"
     },
     "field": {

@@ -228,7 +228,7 @@
       "updateImageHint": "Giữ ảnh hiện tại hoặc chọn ảnh PNG/JPG mới có dung lượng tối đa 10 MB.",
       "updateSubmit": "Lưu thay đổi",
       "words": "từ",
-      "createSuccess": "Thêm mẫu thiệp thành công.",
+      "createSuccess": "Đã thêm mẫu thiệp. Mẫu chưa được sử dụng - chọn \"Chuyển sang Đang sử dụng\" để khách thấy.",
       "createFailed": "Không thể thêm mẫu thiệp. Vui lòng thử lại.",
       "updateSuccess": "Cập nhật mẫu thiệp thành công.",
       "updateFailed": "Không thể cập nhật mẫu thiệp. Vui lòng thử lại.",
@@ -1696,6 +1696,7 @@
     "common": {
       "noCode": "Không có mã",
       "noData": "Không có",
+      "noPrice": "Chưa có giá",
       "unnamed": "Sản phẩm chưa đặt tên"
     },
     "action": {
@@ -3431,6 +3432,7 @@
       "usageDescription": "Chỉ hiển thị các đơn đã thanh toán thành công.",
       "updated": "Cập nhật thành công.",
       "created": "Tạo thành công.",
+      "createdInactive": "Đã tạo voucher. Voucher đang tắt - bật \"Áp dụng\" để khách dùng được.",
       "generated": "Sinh mã thành công.",
       "apiNotice": "Đây là giao diện cơ bản. Quy tắc giảm giá, lượt sử dụng và điều kiện áp dụng sẽ kết nối sau khi BE hoàn chỉnh.",
       "types": {
@@ -3703,7 +3705,7 @@
     },
     "paymentMethod": {
       "1": "VA (BaoKim)",
-      "6": "VNPayQR (SePay)"
+      "6": "VietQR (SePay)"
     },
     "detail": {
       "tab": {
@@ -3751,8 +3753,10 @@
       "voucherApplyTo": "Voucher áp dụng cho",
       "discountAmount": "Giảm giá voucher",
       "remark": "Ghi chú",
-      "orderTime": "Thời gian đặt",
-      "tags": "Thẻ",
+      "orderTime": "Ngày giao",
+      "deliverAsap": "Giao sớm nhất trong ngày",
+      "cardsFee": "Thiệp (đã gồm trong tiền hàng)",
+      "tags": "Khung giờ giao",
       "customerName": "Tên khách hàng",
       "customerPhone": "SĐT khách hàng",
       "receiverName": "Tên người nhận",

@@ -334,7 +334,10 @@ export default function VouchersEditor({ view }: { view: View }) {
         onSubmit={(payload) => {
           if ('id' in payload)
             mutations.updateVouchers.mutate([payload], { onSuccess: () => success(t('configsPage.vouchers.updated')) })
-          else mutations.createVoucher.mutate(payload, { onSuccess: () => success(t('configsPage.vouchers.created')) })
+          else
+            mutations.createVoucher.mutate(payload, {
+              onSuccess: () => success(t('configsPage.vouchers.createdInactive'))
+            })
         }}
       />
       <ProgramFormDialog
