@@ -385,6 +385,13 @@ export interface SystemOrderTransaction {
   transactionDate: string | null // DateTimeOffset
 }
 
+/** Chỉ có khi người gọi là Admin và đơn đang FulfillmentFailed. */
+export interface SystemOrderFulfillment {
+  failedStep: string | null
+  failureReason: string | null
+  failedAt: string | null // DateTimeOffset
+}
+
 /**
  * A system order returned by GET /v1/orders/{id}.
  * Shares most of its shape with `SystemOrder` (the list row) but exposes line items,
@@ -417,6 +424,7 @@ export interface SystemOrderDetail extends SystemOrderCoordinates, SystemOrderFe
   paymentUrl: string | null
   sepayUrl: string | null
   transaction: SystemOrderTransaction | null
+  fulfillment?: SystemOrderFulfillment | null
 
   // Invoice
   isExportInvoice: boolean

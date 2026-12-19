@@ -23,7 +23,7 @@ export const useUpdateConfig = (configId?: string, values?: CreateConfigFormInpu
   })
 
   const { mutate: updateConfig, isPending: isUpdatingConfig } = useMutation({
-    mutationFn: ({ body }: { body: CreateConfigFormValues }) => configService.updateConfig({ id: configId!, body }),
+    mutationFn: ({ body }: { body: CreateConfigFormValues }) => configService.saveConfigValue({ id: configId!, body }),
     onSuccess: () => {
       toast.success(t('configKeys.toast.updated'))
     },

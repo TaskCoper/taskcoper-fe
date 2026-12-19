@@ -24,6 +24,7 @@ import {
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { HOA_THEO_MUA_ROUTE_PREFIX } from '../config'
+import { FulfillmentFailedNotice } from '../features/orders/components/detail/fulfillment-failed-notice'
 import { OrderItemsTable } from '../features/orders/components/detail/order-items'
 import {
   DeliveryCard,
@@ -348,6 +349,10 @@ export default function SystemOrderPage() {
               </Button>
             </div>
           </div>
+
+          {order.status === OrderStatus.FulfillmentFailed && (
+            <FulfillmentFailedNotice fulfillment={order.fulfillment} t={t} />
+          )}
 
           {/* Stat cards */}
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'>

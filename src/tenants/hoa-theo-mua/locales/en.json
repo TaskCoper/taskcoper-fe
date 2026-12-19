@@ -3755,6 +3755,18 @@
       "remark": "Remark",
       "orderTime": "Delivery date",
       "deliverAsap": "As soon as possible (same day)",
+      "fulfillmentFailed": {
+        "title": "Paid, but fulfilment did not finish",
+        "hint": "The customer has paid. Handle it manually or refund.",
+        "paymentAfterCancel": "The payment arrived after the order was cancelled. Refund the customer.",
+        "step": "Failed step",
+        "reason": "Reason",
+        "failedAt": "Time",
+        "steps": {
+          "DispatchDelivery": "Create delivery order",
+          "CreatePosOrder": "Push order to Nhanh"
+        }
+      },
       "cardsFee": "Cards (included in product fee)",
       "tags": "Delivery slot",
       "customerName": "Customer name",
