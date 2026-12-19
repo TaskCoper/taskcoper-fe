@@ -3654,7 +3654,7 @@
       "remarks": "Ghi chú"
     },
     "filter": {
-      "searchPlaceholder": "Tìm theo tên khách hàng"
+      "searchPlaceholder": "Tìm theo tên, SĐT hoặc mã đơn"
     },
     "action": {
       "edit": "Chỉnh sửa đơn hàng",

@@ -9,11 +9,16 @@ interface UseGetShippingLocationsParams {
 }
 
 export const useGetShippingLocations = ({ type, parentId, enabled = true }: UseGetShippingLocationsParams) => {
-  const { data: shippingLocations = [], isLoading: isLoadingShippingLocations } = useQuery({
+  const {
+    data: shippingLocations = [],
+    isLoading: isLoadingShippingLocations,
+    isError: isShippingLocationsError
+  } = useQuery({
     queryKey: ['shipping-locations', type, parentId ?? null],
     queryFn: () => orderService.getOrderShippingLocations({ locationVersion: 'v2', type, parentId }),
-    enabled
+    enabled,
+    throwOnError: false
   })
 
-  return { shippingLocations, isLoadingShippingLocations }
+  return { shippingLocations, isLoadingShippingLocations, isShippingLocationsError }
 }

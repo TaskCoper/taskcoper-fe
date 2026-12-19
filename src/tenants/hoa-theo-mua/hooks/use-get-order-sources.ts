@@ -5,11 +5,14 @@ export const useGetOrderSources = () => {
   const {
     data: orderSources = [],
     isLoading: isLoadingOrderSources,
-    refetch: refetchOrderSources
+    refetch: refetchOrderSources,
+    isError: isOrderSourcesError
   } = useQuery({
     queryKey: ['order-sources'],
-    queryFn: nhanhVNService.getOrderSources
+    queryFn: nhanhVNService.getOrderSources,
+    // Nhanh lỗi thì chỉ ô chọn này trống, không kéo sập cả trang config.
+    throwOnError: false
   })
 
-  return { orderSources, isLoadingOrderSources, refetchOrderSources }
+  return { orderSources, isLoadingOrderSources, refetchOrderSources, isOrderSourcesError }
 }

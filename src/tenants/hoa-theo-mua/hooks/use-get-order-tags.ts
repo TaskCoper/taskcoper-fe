@@ -5,11 +5,14 @@ export const useGetOrderTags = () => {
   const {
     data: orderTags = [],
     isLoading: isLoadingOrderTags,
-    refetch: refetchOrderTags
+    refetch: refetchOrderTags,
+    isError: isOrderTagsError
   } = useQuery({
     queryKey: ['order-tags'],
-    queryFn: nhanhVNService.getOrderTags
+    queryFn: nhanhVNService.getOrderTags,
+    // Nhanh lỗi thì chỉ ô chọn này trống, không kéo sập cả trang config.
+    throwOnError: false
   })
 
-  return { orderTags, isLoadingOrderTags, refetchOrderTags }
+  return { orderTags, isLoadingOrderTags, refetchOrderTags, isOrderTagsError }
 }

@@ -222,6 +222,11 @@ export default function B2BServiceEditorPage() {
   const isValidSlug = (B2B_SERVICE_SLUGS as readonly string[]).includes(rawSlug ?? '')
   const slug = (isValidSlug ? rawSlug : B2B_SERVICE_SLUGS[0]) as B2BServiceSlug
 
+  // Slug lạ thì đưa URL về đúng dịch vụ đang mở, tránh sửa nhầm mà tưởng là trang khác.
+  useEffect(() => {
+    if (!isValidSlug) navigate(`/${HOA_THEO_MUA_ROUTE_PREFIX}/configs/b2b-service/${slug}`, { replace: true })
+  }, [isValidSlug, navigate, slug])
+
   const b2bServiceDocs = useMemo(
     () => loadedConfigs.filter((c) => matchesB2BServicesConfig(c) && !isB2BOverviewKey(c.key)),
     [loadedConfigs]

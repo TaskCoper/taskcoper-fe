@@ -3654,7 +3654,7 @@
       "remarks": "Remarks"
     },
     "filter": {
-      "searchPlaceholder": "Search by customer name"
+      "searchPlaceholder": "Search by name, phone or order ID"
     },
     "action": {
       "edit": "Edit order",

@@ -5,11 +5,14 @@ export const useGetDepots = () => {
   const {
     data: depots = [],
     isLoading: isLoadingDepots,
-    refetch: refetchDepots
+    refetch: refetchDepots,
+    isError: isDepotsError
   } = useQuery({
     queryKey: ['depots'],
-    queryFn: nhanhVNService.getDepots
+    queryFn: nhanhVNService.getDepots,
+    // Nhanh lỗi thì chỉ ô chọn này trống, không kéo sập cả trang config.
+    throwOnError: false
   })
 
-  return { depots, isLoadingDepots, refetchDepots }
+  return { depots, isLoadingDepots, refetchDepots, isDepotsError }
 }
