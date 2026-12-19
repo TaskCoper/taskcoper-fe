@@ -1,10 +1,11 @@
 import { useGetMe } from '@/features/auth/hooks/use-get-me'
-import { getRoleHomePath, getUserType } from '@/shared/utils'
+import { useTenantConfig } from '@/lib/feature-flags'
 import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router'
 import logo from '/images/taskcoper.png'
 
 export default function AuthRedirectPage() {
+  const homePath = useTenantConfig().defaultLanding
   const { t } = useTranslation()
   const { me, isGettingMe, isAuthenticated, isVerificationRequired } = useGetMe()
 
@@ -24,5 +25,5 @@ export default function AuthRedirectPage() {
     return <Navigate to='/sign-in' replace />
   }
 
-  return <Navigate to={getRoleHomePath(getUserType(me))} replace />
+  return <Navigate to={homePath} replace />
 }

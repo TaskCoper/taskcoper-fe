@@ -15,38 +15,21 @@ import { LinkPopover } from '@/components/tiptap-ui/link-popover'
 import { ListDropdownMenu } from '@/components/tiptap-ui/list-dropdown-menu'
 import { MarkButton } from '@/components/tiptap-ui/mark-button'
 import { FieldError } from '@/components/ui/field'
-import type { ProjectMember } from '@/features/projects/core/types'
-import projectMemberService from '@/features/projects/members/services'
-import type { MentionUser } from '@/features/users/types'
 import { useUploadFileWithToast } from '@/hooks/use-upload-file-with-toast'
 import type { I18nKey } from '@/lib/i18n/types'
 import { useTenantTranslation } from '@/lib/i18n/use-tenant-translation'
-import { queryKeys } from '@/lib/query-keys'
-import { DEFAULT_PAGE_INDEX, MAX_UPLOAD_IMAGE_SIZE } from '@/shared/constants'
+import { MAX_UPLOAD_IMAGE_SIZE } from '@/shared/constants'
 import { cn } from '@/shared/utils'
-import { computePosition, flip, shift } from '@floating-ui/dom'
-import { useQueryClient } from '@tanstack/react-query'
 import FileHandler from '@tiptap/extension-file-handler'
 import { Image } from '@tiptap/extension-image'
-import Mention from '@tiptap/extension-mention'
 import { Placeholder } from '@tiptap/extensions'
 import { Markdown } from '@tiptap/markdown'
-import {
-  type Editor,
-  EditorContent,
-  EditorContext,
-  type JSONContent,
-  posToDOMRect,
-  ReactRenderer,
-  useEditor
-} from '@tiptap/react'
+import { type Editor, EditorContent, EditorContext, useEditor } from '@tiptap/react'
 import { StarterKit } from '@tiptap/starter-kit'
 import { MoreHorizontalIcon, PaperclipIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { toast } from 'sonner'
-import { useDebouncedCallback } from 'use-debounce'
 import { softInsetSurfaceClasses } from '../shared/effects'
-import MentionList, { type MentionListRef } from './mention-list'
 import { ImageUploadNode } from './tiptap-node/image-upload-node'
 import { Button } from './tiptap-ui-primitive/button'
 import { Card, CardBody } from './tiptap-ui-primitive/card'
@@ -70,34 +53,14 @@ interface RichTextEditorProps {
    * existing HTML values can be migrated seamlessly after the next save.
    */
   outputFormat?: RichTextFormat
-  onMentionIdsChange?: (mentionIds: string[]) => void
   invalid?: boolean
   error?: { message?: string }
-  projectIdentifier?: string
-  mentionedUsers?: MentionUser[]
   className?: string
   displayError?: boolean
   variant?: RichTextEditorVariant
 }
 
 // Helper function to extract user IDs from Tiptap's JSON structure.
-// Keep duplicates to preserve repeated mentions in the payload.
-const extractMentionIds = (jsonNode: JSONContent): string[] => {
-  const ids: string[] = []
-
-  const traverse = (node: JSONContent) => {
-    if (node.type === 'mention' && node.attrs?.id) {
-      ids.push(node.attrs.id)
-    }
-    if (node.content && Array.isArray(node.content)) {
-      node.content.forEach(traverse)
-    }
-  }
-
-  traverse(jsonNode)
-  return ids
-}
-
 /**
  * Nội dung rỗng phải đi đường HTML: parser markdown dựng ra doc không có child nào
  * (`{"type":"doc"}`, selection ở depth 0), nên `editor.can()` chặn hết heading/list/link/code
@@ -114,102 +77,18 @@ export default function RichTextEditor({
   compact = false,
   onChange,
   outputFormat = 'html',
-  onMentionIdsChange,
   placeholder = 'richTextEditor.placeholder',
   invalid = false,
   error,
-  projectIdentifier,
-  mentionedUsers = [],
   className,
   displayError = true,
   variant = 'card'
 }: RichTextEditorProps) {
   const isFullscreen = variant === 'fullscreen'
-  const queryClient = useQueryClient()
   const { t, i18n } = useTenantTranslation()
   const { uploadFileWithToast } = useUploadFileWithToast()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const placeholderText: string = t(placeholder)
-
-  const finalContent = useMemo(() => {
-    if (!mentionedUsers.length || !content) return content
-
-    // Mentions are represented as HTML nodes. Markdown content has no DOM nodes to refresh.
-    if (contentFormat(content) === 'markdown') return content
-
-    let shouldUpdate = false
-    const parser = new DOMParser()
-    const doc = parser.parseFromString(content, 'text/html')
-    const mentions = doc.querySelectorAll('.mention')
-
-    mentions.forEach((mentionNode) => {
-      const userId = mentionNode.getAttribute('data-id')
-      const activeUser = mentionedUsers.find((u) => u.userId === userId)
-
-      if (activeUser) {
-        const newLabel = `${activeUser.firstName} ${activeUser.lastName}`
-        const newText = `@${newLabel}`
-
-        if (mentionNode.getAttribute('data-label') !== newLabel || mentionNode.textContent !== newText) {
-          mentionNode.setAttribute('data-label', newLabel)
-          mentionNode.textContent = newText
-          shouldUpdate = true
-        }
-      }
-    })
-
-    return shouldUpdate ? doc.body.innerHTML : content
-  }, [content, mentionedUsers])
-
-  const debouncedMembers = useDebouncedCallback(async (query: string, resolve: (items: ProjectMember[]) => void) => {
-    try {
-      const parsedQuery = query || undefined
-      const result = await queryClient.fetchQuery({
-        queryKey: queryKeys.projects.members.list({
-          identifier: projectIdentifier,
-          searchTerm: parsedQuery,
-          pageIndex: 1,
-          pageSize: 5
-        }),
-        queryFn: () =>
-          projectMemberService.getProjectMembers({
-            identifier: projectIdentifier,
-            searchTerm: parsedQuery,
-            pageIndex: DEFAULT_PAGE_INDEX,
-            pageSize: 5
-          })
-      })
-      resolve(result.value.items)
-    } catch {
-      resolve([])
-    }
-  }, 300)
-
-  const getMentionItems = useCallback(
-    ({ query }: { query: string }) => {
-      return new Promise<ProjectMember[]>((resolve) => {
-        debouncedMembers(query, resolve)
-      })
-    },
-    [debouncedMembers]
-  )
-
-  const updatePosition = (editor: Editor, element: HTMLElement) => {
-    const virtualElement = {
-      getBoundingClientRect: () => posToDOMRect(editor.view, editor.state.selection.from, editor.state.selection.to)
-    }
-
-    computePosition(virtualElement, element, {
-      placement: 'bottom-start',
-      strategy: 'absolute',
-      middleware: [shift(), flip()]
-    }).then(({ x, y, strategy }) => {
-      element.style.width = 'max-content'
-      element.style.position = strategy
-      element.style.left = `${x}px`
-      element.style.top = `${y}px`
-    })
-  }
 
   const handleUploadAndInsertFile = useCallback(
     async (editor: Editor, file: File, pos?: number) => {
@@ -262,88 +141,6 @@ export default function RichTextEditor({
       StarterKit,
       Markdown,
       Image,
-      Mention.extend({
-        parseHTML() {
-          return [
-            {
-              tag: 'span[data-type="user"]'
-            },
-            {
-              tag: `span[data-type="${this.name}"]`
-            }
-          ]
-        }
-      }).configure({
-        HTMLAttributes: {
-          class: 'mention',
-          'data-type': 'user',
-          contenteditable: 'false'
-        },
-        suggestion: {
-          items: getMentionItems,
-          render: () => {
-            let component: ReactRenderer | null = null
-
-            return {
-              onStart: (props) => {
-                if (component) {
-                  component.element.remove()
-                  component.destroy()
-                }
-
-                component = new ReactRenderer(MentionList, {
-                  props,
-                  editor: props.editor
-                })
-
-                if (!props.clientRect) {
-                  return
-                }
-
-                component.element.style.position = 'absolute'
-                component.element.style.zIndex = '9999'
-                component.element.style.pointerEvents = 'auto'
-
-                document.body.appendChild(component.element)
-
-                updatePosition(props.editor, component.element)
-              },
-
-              onUpdate(props) {
-                if (!component) return
-                // Restore display in case it was hidden by Escape
-                component.element.style.display = ''
-                component.updateProps(props)
-
-                if (!props.clientRect) {
-                  return
-                }
-
-                updatePosition(props.editor, component.element)
-              },
-
-              onKeyDown(props) {
-                if (props.event.key === 'Escape') {
-                  if (component) {
-                    component.element.style.display = 'none'
-                  }
-                  return true
-                }
-
-                return (component?.ref as MentionListRef)?.onKeyDown(props) || false
-              },
-
-              onExit() {
-                if (component) {
-                  component.element.remove()
-                  component.destroy()
-                  component = null
-                }
-              }
-            }
-          }
-        }
-      }),
       FileHandler.configure({
         allowedMimeTypes: ['image/png', 'image/jpeg', 'image/gif', 'image/webp'],
         onDrop: (currentEditor, files, pos) => {
@@ -394,7 +191,7 @@ export default function RichTextEditor({
         emptyEditorClass: 'is-editor-empty'
       })
     ],
-    [getMentionItems, handleUploadAndInsertFile, placeholderText, uploadFileWithToast]
+    [handleUploadAndInsertFile, placeholderText, uploadFileWithToast]
   )
 
   const editor = useEditor(
@@ -409,17 +206,12 @@ export default function RichTextEditor({
           )
         }
       },
-      content: finalContent,
-      contentType: contentFormat(finalContent),
+      content,
+      contentType: contentFormat(content),
       onUpdate: ({ editor }) => {
         const currentValue = editor.isEmpty ? '' : outputFormat === 'markdown' ? editor.getMarkdown() : editor.getHTML()
 
-        // Extract unique user IDs from the underlying JSON structure
-        const mentionIds = extractMentionIds(editor.getJSON())
-
-        // Pass the requested serialized value and mention IDs back to the parent component.
         onChange(currentValue)
-        onMentionIdsChange?.(mentionIds)
       },
       // Don't render immediately on the server to avoid SSR issues
       immediatelyRender: false
@@ -438,13 +230,13 @@ export default function RichTextEditor({
   useEffect(() => {
     if (!editor) return
 
-    const inputFormat = contentFormat(finalContent)
+    const inputFormat = contentFormat(content)
     const currentValue = editor.isEmpty ? '' : inputFormat === 'markdown' ? editor.getMarkdown() : editor.getHTML()
 
-    if (finalContent !== currentValue) {
-      editor.commands.setContent(finalContent, { contentType: inputFormat })
+    if (content !== currentValue) {
+      editor.commands.setContent(content, { contentType: inputFormat })
     }
-  }, [finalContent, editor])
+  }, [content, editor])
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!editor || !e.target.files) return

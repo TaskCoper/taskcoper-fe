@@ -1,7 +1,7 @@
 import { ComboboxField } from '@/components/combobox-field'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import DomainMultiSelect from '@/features/mentors/components/domain-multi-select'
+import DomainMultiSelect from '@/features/domains/components/domain-multi-select'
 import type { Province, Ward } from '@/services/map.service'
 import { Controller, useFormContext } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'

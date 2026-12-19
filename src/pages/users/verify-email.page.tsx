@@ -5,6 +5,7 @@ import VerifyEmailForm from '@/features/auth/components/verify-email-form'
 import { useGetMe } from '@/features/auth/hooks/use-get-me'
 import { useSignOut } from '@/features/auth/hooks/use-sign-out'
 import { queryKeys } from '@/lib/query-keys'
+import { useTenantConfig } from '@/lib/feature-flags'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate } from 'react-router'
@@ -15,6 +16,7 @@ export default function VerifyEmailPage() {
   const { signOut } = useSignOut()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const { defaultLanding } = useTenantConfig()
 
   if (!user?.email) {
     return (
@@ -25,12 +27,12 @@ export default function VerifyEmailPage() {
   }
 
   if (!isVerificationRequired) {
-    return <Navigate to='/projects' replace />
+    return <Navigate to={defaultLanding} replace />
   }
 
   const handleVerifySuccess = () => {
     queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() })
-    navigate('/projects', { replace: true })
+    navigate(defaultLanding, { replace: true })
   }
 
   const handleSignOut = () => {

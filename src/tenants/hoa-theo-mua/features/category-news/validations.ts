@@ -16,7 +16,7 @@ export const addCategorySchema = (t: TenantT) => {
       title: z
         .string()
         .trim()
-        .min(1, t('task.validation.name.minLength'))
+        .min(1, t('common.validation.categoryNameRequired'))
         .max(255, t('common.validation.maxLength', { max: 255 })),
       parentId: optionalUuid(t)
     })

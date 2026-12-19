@@ -1,3 +1,4 @@
+import { useTenantConfig } from '@/lib/feature-flags'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
@@ -9,6 +10,7 @@ import { type ResetPasswordFormValues, resetPasswordSchema } from '../validation
 
 export const useResetPassword = () => {
   const navigate = useNavigate()
+  const { defaultLanding } = useTenantConfig()
   const { t } = useTranslation()
 
   const methods = useForm<ResetPasswordFormValues>({
@@ -23,7 +25,7 @@ export const useResetPassword = () => {
     onSuccess: (message) => {
       methods.reset()
       toast.success(message)
-      navigate('/projects')
+      navigate(defaultLanding)
     },
     onError: (error) => {
       toast(t('error.somethingWentWrong'), {

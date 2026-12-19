@@ -122,9 +122,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
 
   return (
     <SidebarGroup className='group-data-[collapsible=icon]:pt-0'>
-      <SidebarGroupLabel className='group-data-[collapsible=icon]:hidden'>
-        {t('mentorPackage.sidebar.menu')}
-      </SidebarGroupLabel>
+      <SidebarGroupLabel className='group-data-[collapsible=icon]:hidden'>{t('common.ui.menu')}</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => (
           <NavMainItem key={item.title} item={item} isSubItemActive={isSubItemActive} />

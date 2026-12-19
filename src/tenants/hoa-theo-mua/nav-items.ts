@@ -260,6 +260,6 @@ export const hoaTheoMuaNavQuickActions: TenantNavQuickActionItem[] = [
     url: `/${HOA_THEO_MUA_ROUTE_PREFIX}/configs`,
     icon: SettingsIcon,
     activePatterns: [`/${HOA_THEO_MUA_ROUTE_PREFIX}/configs`],
-    feature: 'module.taskManagement'
+    feature: 'custom.systemConfigs'
   }
 ]

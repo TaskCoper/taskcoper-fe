@@ -1,5 +1,4 @@
 import config from '@/shared/config'
-import { clearAllUserPreferences } from '@/shared/utils'
 import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from 'axios'
 import i18n from './i18n/i18n'
 
@@ -35,16 +34,7 @@ export interface ErrorResponse {
   errors: Record<string, unknown>[] | null
 }
 
-const PUBLIC_ROUTE_PATHS = new Set([
-  '/',
-  '/commissions',
-  '/forgot-password',
-  '/redirect',
-  '/sign-in',
-  // '/sign-up',
-  '/terms-of-service',
-  '/privacy-policy'
-])
+const PUBLIC_ROUTE_PATHS = new Set(['/', '/forgot-password', '/redirect', '/sign-in'])
 
 const normalizePathname = (pathname: string) => {
   if (pathname === '/') {
@@ -81,7 +71,6 @@ const refreshAccessToken = async (
 
     // If refresh token is invalid
     if (error.response?.data?.messageCode && expiredRefreshTokenCodes.includes(error.response.data.messageCode)) {
-      clearAllUserPreferences()
       const isOnPublicRoute = isPublicRoutePath(window.location.pathname)
 
       // Avoid hard-reload loops when a protected call is made from public pages.

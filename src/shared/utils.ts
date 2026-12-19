@@ -1,52 +1,11 @@
-import { sortedTaskLabelColors } from '@/features/projects/labels/constants'
-import type { MilestoneColumnDragData, MilestoneTabDragData } from '@/features/projects/milestones/types'
-import type { ChildSubtaskDragData, ParentSubtaskDragData } from '@/features/projects/subtasks/types'
-import type { TaskCardDragData } from '@/features/projects/tasks/core/types'
-import type { Currency } from '@/features/transactions/types'
-import type { Me } from '@/features/users/types'
 import type { GetPresignedUrlParams } from '@/hooks/use-get-presigned-url'
-import type { RoleType } from '@/layouts/role-guard.layout'
 import type { BasePaginationResponse } from '@/lib/axios'
-import { useMilestonePreferencesStore } from '@/lib/zustand/last-active-milestones.store'
-import { useMentorWidgetStore } from '@/lib/zustand/mentor-widget.store'
-import type { Active, DataRef, Over } from '@dnd-kit/core'
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 import { DEFAULT_PAGE_INDEX, DEFAULT_PAGE_SIZE, INITIAL_POSITION, POSITION_GAP } from './constants'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
-}
-
-type DraggableData =
-  | MilestoneColumnDragData
-  | TaskCardDragData
-  | MilestoneTabDragData
-  | ParentSubtaskDragData
-  | ChildSubtaskDragData
-
-export function hasDraggableData<T extends Active | Over>(
-  entry: T | null | undefined
-): entry is T & {
-  data: DataRef<DraggableData>
-} {
-  if (!entry) {
-    return false
-  }
-
-  const data = entry.data.current
-
-  if (
-    data?.type === 'MilestoneColumn' ||
-    data?.type === 'TaskCard' ||
-    data?.type === 'MilestoneTab' ||
-    data?.type === 'ParentSubtask' ||
-    data?.type === 'ChildSubtask'
-  ) {
-    return true
-  }
-
-  return false
 }
 
 const defaultPaginationResponse = {
@@ -80,8 +39,8 @@ export const calculateNewItemPosition = (existingItems: Array<{ position: number
     return INITIAL_POSITION
   }
 
-  const sortedMilestones = [...existingItems].sort((a, b) => a.position - b.position)
-  const lastPosition = sortedMilestones[sortedMilestones.length - 1].position
+  const sortedItems = [...existingItems].sort((a, b) => a.position - b.position)
+  const lastPosition = sortedItems[sortedItems.length - 1].position
 
   const newPosition = lastPosition + POSITION_GAP
 
@@ -146,28 +105,7 @@ export const getAvatarFallback = (fullName: string) =>
     .map((n) => n[0])
     .join('')
 
-export const getColorTextClass = (color: string) => {
-  return (
-    sortedTaskLabelColors.flatMap((col) => col.shades).find((shade) => shade.value === color)?.textColor ||
-    'text-foreground'
-  )
-}
-
-export const getUserType = (user: Me | null | undefined): RoleType | null => {
-  if (!user) return null
-  // if (user.role === 'Admin' && !user.organizationId) return 'superAdmin'
-  // if (user.role === 'Admin' && user.organizationId) return 'orgAdmin'
-
-  return 'user'
-}
-
-export const getRoleHomePath = (userType: RoleType | null): string => {
-  if (userType === 'superAdmin') return '/dashboard'
-  if (userType === 'orgAdmin') return '/manage'
-  return '/projects'
-}
-
-export const formatCurrency = (price: number, currency?: Currency) => {
+export const formatCurrency = (price: number, currency?: 'Vnd' | 'Usd') => {
   const currencyCode = currency === 'Usd' ? 'USD' : 'VND'
 
   try {
@@ -190,11 +128,6 @@ export const getTimezoneOffsetString = () => {
   const gmt = `GMT${sign}${String(hours).padStart(2, '0')}`
 
   return minutes > 0 ? `${gmt}:${String(minutes).padStart(2, '0')}` : gmt
-}
-
-export const clearAllUserPreferences = () => {
-  useMilestonePreferencesStore.getState().clearAll()
-  useMentorWidgetStore.getState().clearAll()
 }
 
 export const safeParseJson = <T = Record<string, unknown>>(jsonString: string | null | undefined): Partial<T> => {

@@ -1,18 +1,17 @@
 import { Card } from '@/components/ui/card'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
-import ConnectedAppsSection from '@/features/users/components/connected-apps-section'
 import LocationSection from '@/features/users/components/location-section'
 import PasswordSection from '@/features/users/components/password-section'
 import ProfileSection from '@/features/users/components/profile-section'
 import type { I18nKey } from '@/lib/i18n/types'
 import { cn } from '@/shared/utils'
-import { GlobeIcon, InfoIcon, LockKeyholeIcon, PuzzleIcon, SearchIcon, type LucideIcon } from 'lucide-react'
+import { GlobeIcon, InfoIcon, LockKeyholeIcon, SearchIcon, type LucideIcon } from 'lucide-react'
 import { parseAsStringEnum, useQueryState } from 'nuqs'
 import { useTranslation } from 'react-i18next'
 
-type Section = 'profile' | 'password' | 'apps' | 'location'
+type Section = 'profile' | 'password' | 'location'
 
-const sections: Section[] = ['profile', 'password', 'apps', 'location']
+const sections: Section[] = ['profile', 'password', 'location']
 
 type SectionMeta = {
   titleKey: I18nKey
@@ -22,11 +21,6 @@ type SectionMeta = {
 const accountCenterMeta: SectionMeta = {
   titleKey: 'user.settings.accountCenterTitle',
   descriptionKey: 'user.settings.accountCenterDesc'
-}
-
-const otherSettingsMeta: SectionMeta = {
-  titleKey: 'user.settings.otherSettingsTitle',
-  descriptionKey: 'user.settings.otherSettingsDesc'
 }
 
 type SectionItemConfig = {
@@ -62,17 +56,6 @@ const sectionGroups: SectionGroupConfig[] = [
         nameKey: 'user.profileDialog.location',
         icon: GlobeIcon,
         content: <LocationSection />
-      }
-    ]
-  },
-  {
-    meta: otherSettingsMeta,
-    items: [
-      {
-        key: 'apps',
-        nameKey: 'user.profileDialog.connectedApps',
-        icon: PuzzleIcon,
-        content: <ConnectedAppsSection />
       }
     ]
   }

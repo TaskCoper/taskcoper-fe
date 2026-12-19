@@ -1,7 +1,3 @@
-import { ApplicationStatus } from '@/features/mentor-applications/types'
-import type { I18nKey } from '@/lib/i18n/types'
-import { AlertCircleIcon, BriefcaseIcon, CheckCircle2Icon, ClockIcon, EyeIcon } from 'lucide-react'
-
 export const DEFAULT_PAGE_INDEX = 1
 export const DEFAULT_PAGE_SIZE = 10
 
@@ -11,7 +7,6 @@ export const POSITION_GAP = 16384
 // tiptap
 export const MAX_UPLOAD_IMAGE_SIZE = 5 * 1024 * 1024 // 5MB
 
-// project info
 export const MAX_LOGO_SIZE = 5 * 1024 * 1024 // 5MB
 export const MAX_COVER_SIZE = 10 * 1024 * 1024 // 10MB
 
@@ -20,9 +15,6 @@ export const MAX_AVATAR_SIZE = 5 * 1024 * 1024 // 5MB
 
 // attachments
 export const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024 // 10MB
-
-// task background
-export const MAX_BACKGROUND_SIZE = 10 * 1024 * 1024 // 10MB
 
 export const UNDERLINE_TAB_CLASSNAME = {
   TabList:
@@ -40,34 +32,3 @@ export const DAY_OF_WEEKS = [
   { id: 250, value: 6, key: 'saturday' },
   { id: 300, value: 0, key: 'sunday' }
 ] as const
-
-export const STATUS_CONFIG: Record<
-  ApplicationStatus,
-  { labelKey: I18nKey; icon: React.ElementType; className: string }
-> = {
-  [ApplicationStatus.PENDING]: {
-    labelKey: 'mentorApplication.status.pending',
-    icon: ClockIcon,
-    className: 'bg-amber-500/10 text-amber-600 border-amber-500/20'
-  },
-  [ApplicationStatus.IN_REVIEW]: {
-    labelKey: 'mentorApplication.status.inReview',
-    icon: EyeIcon,
-    className: 'bg-blue-500/10 text-blue-600 border-blue-500/20'
-  },
-  [ApplicationStatus.IN_OFFERS]: {
-    labelKey: 'mentorApplication.status.inOffers',
-    icon: BriefcaseIcon,
-    className: 'bg-purple-500/10 text-purple-600 border-purple-500/20'
-  },
-  [ApplicationStatus.APPROVED]: {
-    labelKey: 'mentorApplication.status.approved',
-    icon: CheckCircle2Icon,
-    className: 'bg-green-500/10 text-green-600 border-green-500/20'
-  },
-  [ApplicationStatus.REJECTED]: {
-    labelKey: 'mentorApplication.status.rejected',
-    icon: AlertCircleIcon,
-    className: 'bg-destructive/10 text-destructive border-destructive/20'
-  }
-}

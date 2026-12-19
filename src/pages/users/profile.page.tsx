@@ -4,35 +4,17 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useGetMe } from '@/features/auth/hooks/use-get-me'
-import UpdateMentorShortBioDialog from '@/features/mentors/components/dialogs/update-mentor-short-bio-dialog'
-import AllTab from '@/features/users/components/tabs/all-tab'
-import MentorPackagesTab from '@/features/users/components/tabs/mentor-packages-tab'
-import ScheduleTab from '@/features/users/components/tabs/schedule-tab'
 import { useGetUser } from '@/features/users/hooks/use-get-user'
 import { useUpdateMe } from '@/features/users/hooks/use-update-me'
-import { Role } from '@/features/users/types'
 import { useUploadFileWithToast } from '@/hooks/use-upload-file-with-toast'
 import { queryKeys } from '@/lib/query-keys'
-import { MAX_AVATAR_SIZE, MAX_COVER_SIZE, UNDERLINE_TAB_CLASSNAME } from '@/shared/constants'
-import { cn } from '@/shared/utils'
+import { MAX_AVATAR_SIZE, MAX_COVER_SIZE } from '@/shared/constants'
 import { useQueryClient } from '@tanstack/react-query'
-import { BadgeCheckIcon, CameraIcon, GlobeIcon, ImageOffIcon, MailIcon, PhoneIcon, XIcon } from 'lucide-react'
-import { parseAsString, useQueryState } from 'nuqs'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { CameraIcon, GlobeIcon, ImageOffIcon, MailIcon, PhoneIcon, XIcon } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
-
-type TabValue = 'all' | 'schedule' | 'projects' | 'packages'
-
-interface TabItem {
-  id: number
-  label: string
-  value: TabValue
-  content: React.ReactNode
-  roles: Role[]
-}
 
 export default function ProfilePage() {
   const { t } = useTranslation()
@@ -228,50 +210,6 @@ export default function ProfilePage() {
     }
   }, [user])
 
-  const tabs: TabItem[] = useMemo(() => {
-    const items: TabItem[] = [
-      {
-        id: 1,
-        label: t('user.tabs.all'),
-        value: 'all',
-        content: <AllTab userDetail={user} />,
-        roles: [Role.Mentor, Role.User, Role.Lecturer, Role.Admin]
-      },
-      {
-        id: 50,
-        label: t('user.tabs.schedule'),
-        value: 'schedule',
-        content: <ScheduleTab userDetail={user} />,
-        roles: [Role.Lecturer, Role.Admin]
-      },
-      {
-        id: 100,
-        label: t('user.tabs.schedule'),
-        value: 'schedule',
-        content: <ScheduleTab userDetail={user} />,
-        roles: [Role.Mentor]
-      },
-      {
-        id: 150,
-        label: t('user.tabs.packages'),
-        value: 'packages',
-        content: <MentorPackagesTab userDetail={user} />,
-        roles: [Role.Mentor]
-      }
-    ]
-
-    return items.filter((tab) => {
-      if (!user) return true
-      return tab.roles.includes(user.role)
-    })
-  }, [t, user])
-
-  const [activeTabValue, setActiveTabValue] = useQueryState('tab', parseAsString.withDefault('all'))
-
-  const activeTab = useMemo(() => {
-    return tabs.find((tab) => tab.value === activeTabValue) || tabs[0]
-  }, [tabs, activeTabValue])
-
   if (isGettingUser || isGettingMe) {
     return (
       <div className='w-full h-full overflow-y-auto'>
@@ -338,7 +276,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <Tabs className='w-full h-full overflow-y-auto' value={activeTab.value} onValueChange={setActiveTabValue}>
+    <div className='w-full h-full overflow-y-auto'>
       <div className='bg-muted/60'>
         <div className='h-60 sm:h-72 lg:h-96 max-w-330 mx-auto px-4'>
           {isViewingOwnProfile ? (
@@ -534,13 +472,6 @@ export default function ProfilePage() {
                   <p className='text-2xl sm:text-3xl font-semibold wrap-break-word text-center sm:text-left'>
                     {user?.firstName} {user?.lastName}
                   </p>
-
-                  {user?.mentor && (
-                    <div className='flex items-center gap-1.5 bg-primary px-1.5 py-1 rounded-md'>
-                      <BadgeCheckIcon className='size-3.5 text-white' />
-                      <p className='text-xs text-white font-medium'>{t('user.profile.verifiedByTaskCoper')}</p>
-                    </div>
-                  )}
                 </div>
 
                 <div className='flex flex-wrap justify-center sm:justify-start items-center gap-2 mb-2'>
@@ -572,57 +503,14 @@ export default function ProfilePage() {
                   </div>
                 </div>
 
-                {user?.mentor &&
-                  (isViewingOwnProfile ? (
-                    <UpdateMentorShortBioDialog user={user}>
-                      <button
-                        type='button'
-                        className='text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm'
-                      >
-                        <p
-                          className={cn(
-                            'line-clamp-2 text-[14.5px] text-foreground/60 italic text-center sm:text-left',
-                            'hover:bg-muted-foreground/10 cursor-pointer rounded-sm px-1 -mx-1'
-                          )}
-                        >
-                          {user.mentor.shortBio}
-                        </p>
-                      </button>
-                    </UpdateMentorShortBioDialog>
-                  ) : (
-                    <p className='line-clamp-2 text-[14.5px] text-foreground/60 italic text-center sm:text-left'>
-                      {user.mentor.shortBio}
-                    </p>
-                  ))}
+                {user?.domains?.length ? (
+                  <p className='mt-2 text-sm text-muted-foreground'>{user.domains.map((d) => d.name).join(', ')}</p>
+                ) : null}
               </div>
-            </div>
-
-            <Separator className='bg-foreground/10 mt-4' />
-
-            <div className='pt-1'>
-              <TabsList className={cn(UNDERLINE_TAB_CLASSNAME.TabList, 'w-fit border-b-transparent')}>
-                {tabs.map((tab) => (
-                  <TabsTrigger
-                    key={tab.id}
-                    value={tab.value}
-                    className={cn(UNDERLINE_TAB_CLASSNAME.TabTrigger, 'data-[state=active]:bg-transparent')}
-                  >
-                    {tab.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
             </div>
           </div>
         </div>
       </div>
-
-      <div className='w-full max-w-315 mx-auto py-4'>
-        {tabs.map((tab) => (
-          <TabsContent key={tab.id} value={tab.value} className='px-4 pb-40'>
-            {tab.content}
-          </TabsContent>
-        ))}
-      </div>
-    </Tabs>
+    </div>
   )
 }

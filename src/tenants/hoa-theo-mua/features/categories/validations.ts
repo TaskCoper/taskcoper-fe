@@ -54,7 +54,7 @@ export const categoryProductSchema = (t: TenantT) => {
       name: z
         .string()
         .trim()
-        .min(1, t('task.validation.name.minLength'))
+        .min(1, t('common.validation.categoryNameRequired'))
         .max(NAME_MAX, t('common.validation.maxLength', { max: NAME_MAX })),
       name_En: requiredText(t, NAME_MAX, t(`${CATEGORY_FORM_PREFIX}.nameEnRequired`)),
       description: z

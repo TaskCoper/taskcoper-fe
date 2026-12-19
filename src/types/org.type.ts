@@ -14,6 +14,5 @@ export interface Organization {
 export interface OrganizationStats {
   organizationId: string
   organizationName: string
-  totalProjects: number
   totalUsers: number
 }

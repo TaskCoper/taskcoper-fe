@@ -13,7 +13,6 @@ export default function AppLayout() {
           <Outlet />
           <Toaster position='top-right' />
           <ConfirmDialog />
-          {/* <BecomeMentorWidget /> */}
         </TooltipProvider>
       </ReactQueryProvider>
     </NuqsAdapter>

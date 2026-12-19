@@ -6,6 +6,5 @@ export interface Domain {
 export interface DomainStats {
   domainId: string
   domainName: string
-  totalProjects: number
   totalUsers: number
 }

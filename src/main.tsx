@@ -4,8 +4,6 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import AppLayout from './layouts/app.layout'
 import ErrorPage from './pages/error.page'
-import { orgAdminRoutes } from './routes/org-admin.route'
-import { adminRoutes } from './routes/super-admin.route'
 import { userRoutes } from './routes/user.route'
 
 import '@/lib/i18n/i18n'
@@ -15,7 +13,7 @@ const router = createBrowserRouter([
   {
     element: <AppLayout />,
     errorElement: <ErrorPage />,
-    children: [...publicRoutes, ...userRoutes, ...orgAdminRoutes, ...adminRoutes]
+    children: [...publicRoutes, ...userRoutes]
   }
 ])
 

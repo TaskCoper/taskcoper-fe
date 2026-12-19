@@ -67,7 +67,7 @@ export default function LocationSection() {
 
   const timezoneOptions = useMemo(
     () => [
-      { label: t('project.memberProfile.noTimeZone'), value: NO_TIMEZONE_VALUE },
+      { label: t('user.location.noTimeZone'), value: NO_TIMEZONE_VALUE },
       ...Intl.supportedValuesOf('timeZone').map((timeZone) => ({
         label: `${timeZone} (${getTimeZoneOffsetString(timeZone)})`,
         value: timeZone

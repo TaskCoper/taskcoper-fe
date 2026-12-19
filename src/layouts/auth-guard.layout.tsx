@@ -1,5 +1,5 @@
 import { useGetMe } from '@/features/auth/hooks/use-get-me'
-import { isRedirectLoop, useRoleHomePath, useTenantConfig } from '@/lib/feature-flags'
+import { isRedirectLoop, useTenantConfig } from '@/lib/feature-flags'
 import i18n from '@/lib/i18n/i18n'
 import { loadTenantNamespace } from '@/lib/i18n/load-tenant-namespace'
 import { useEffect } from 'react'
@@ -14,8 +14,7 @@ interface AuthGuardLayoutProps {
 export default function AuthGuardLayout({ requiresAuth }: AuthGuardLayoutProps) {
   const { t } = useTranslation()
   const { me, isGettingMe, isAuthenticated, isVerificationRequired } = useGetMe()
-  const roleHomePath = useRoleHomePath()
-  const { i18nNamespace, locales } = useTenantConfig()
+  const { defaultLanding: roleHomePath, i18nNamespace, locales } = useTenantConfig()
 
   useEffect(() => {
     if (!i18nNamespace || !locales) return

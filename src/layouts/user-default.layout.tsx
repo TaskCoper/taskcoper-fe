@@ -1,73 +1,33 @@
 import EnvironmentTag from '@/components/environment-tag'
 import NavUser from '@/components/nav-user'
+import { WorkspaceNavigation } from '@/components/sidebar/users/user-workspace-sidebar'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { SidebarProvider } from '@/components/ui/sidebar'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useGetMe } from '@/features/auth/hooks/use-get-me'
 import NotificationsPopover from '@/features/notifications/components/notifications-popover'
 import { useGetUnreadCount } from '@/features/notifications/hooks/use-get-unread-count'
 import { useGetOrg } from '@/hooks/use-get-org'
-import { resolveFeatureCheck, useFilteredNavItems, useTenantConfig, type GuardedNavItem } from '@/lib/feature-flags'
-import type { I18nKey } from '@/lib/i18n/types'
-import { cn, getAvatarFallback } from '@/shared/utils'
-import { BellIcon, HomeIcon, MenuIcon, MessageCircleIcon, NewspaperIcon, UsersRoundIcon } from 'lucide-react'
-import { createElement, Suspense, useState } from 'react'
+import { useTenantConfig } from '@/lib/feature-flags'
+import { BellIcon, MenuIcon } from 'lucide-react'
+import { getAvatarFallback } from '@/shared/utils'
+import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, Outlet, useLocation } from 'react-router'
+import { Link, Outlet } from 'react-router'
 import logo from '/images/taskcoper.png'
-
-type TopNavItem = GuardedNavItem & { id: number; label: I18nKey; icon: typeof HomeIcon; url: string }
-
-const navigations: TopNavItem[] = [
-  {
-    id: 100,
-    label: 'header.home',
-    icon: HomeIcon,
-    url: '/',
-    feature: 'module.home'
-  },
-  // {
-  //   id: 200,
-  //   label: 'header.featuredProjects',
-  //   icon: FolderClosedIcon,
-  //   url: '/featured-projects'
-  // },
-  {
-    id: 300,
-    label: 'header.expertNetwork',
-    icon: UsersRoundIcon,
-    url: '/network',
-    feature: 'module.mentorNetworking'
-  },
-  // {
-  //   id: 400,
-  //   label: 'header.startupCommunity',
-  //   icon: GlobeIcon,
-  //   url: '/community'
-  // },
-  {
-    id: 500,
-    label: 'header.news',
-    icon: NewspaperIcon,
-    url: '/news',
-    feature: 'module.news'
-  }
-]
 
 export default function UserDefaultLayout() {
   const { t } = useTranslation()
-  const location = useLocation()
   const [open, setOpen] = useState(false)
   const [openNotificationsPopover, setOpenNotificationsPopover] = useState(false)
 
   const { me, isVerificationRequired, isGettingMe } = useGetMe()
   const { org } = useGetOrg({ orgId: me?.organizationId })
   const tenantConfig = useTenantConfig()
-  const visibleNavigations = useFilteredNavItems(navigations)
-  const isTaskManagementEnabled = resolveFeatureCheck(tenantConfig, 'module.taskManagement')
 
   const { unreadCount, isLoadingUnreadCount } = useGetUnreadCount({
     enabled: !!me && !isVerificationRequired
@@ -95,22 +55,6 @@ export default function UserDefaultLayout() {
         ) : null}
 
         <div className='hidden lg:flex items-center gap-2'>
-          {visibleNavigations.map((navigation) => {
-            const isActive = location.pathname === navigation.url
-
-            return (
-              <Button
-                key={navigation.id}
-                asChild
-                size='sm'
-                variant='ghost'
-                className={cn(isActive && 'bg-primary/10 text-primary')}
-              >
-                <Link to={navigation.url}>{t(navigation.label)}</Link>
-              </Button>
-            )
-          })}
-
           <EnvironmentTag />
         </div>
 
@@ -118,16 +62,6 @@ export default function UserDefaultLayout() {
 
         <div className='flex items-center gap-2 sm:gap-4'>
           <div className='flex items-center gap-1 sm:gap-3'>
-            {isTaskManagementEnabled ? (
-              <Button size='sm' asChild className='hidden lg:flex'>
-                <Link to='/projects'>{t('header.manageProjects')}</Link>
-              </Button>
-            ) : null}
-
-            <Button size='icon-sm' variant='ghost' className='relative'>
-              <MessageCircleIcon className='size-4 sm:size-5' />
-            </Button>
-
             <NotificationsPopover open={openNotificationsPopover} onOpenChange={setOpenNotificationsPopover}>
               <Button size='icon-sm' variant={openNotificationsPopover ? 'default' : 'ghost'} className='relative'>
                 <BellIcon className='size-4 sm:size-5' />
@@ -154,38 +88,15 @@ export default function UserDefaultLayout() {
                 <SheetTitle className='text-left'>{t('common.ui.menu')}</SheetTitle>
               </SheetHeader>
 
-              <div className='flex flex-col gap-4'>
-                <div className='flex flex-col gap-2 px-2'>
-                  {visibleNavigations.map((navigation) => {
-                    const isActive = location.pathname === navigation.url
-                    return (
-                      <Button
-                        key={navigation.id}
-                        asChild
-                        variant='ghost'
-                        className={cn('justify-start px-2', isActive && 'bg-primary/10 text-primary')}
-                        onClick={() => setOpen(false)}
-                      >
-                        <Link to={navigation.url} className='flex items-center gap-3'>
-                          {createElement(navigation.icon, { className: 'size-4' })}
-                          {t(navigation.label)}
-                        </Link>
-                      </Button>
-                    )
-                  })}
-                </div>
-
-                {isTaskManagementEnabled ? (
-                  <>
-                    <Separator />
-
-                    <div className='px-2'>
-                      <Button asChild onClick={() => setOpen(false)} className='w-full'>
-                        <Link to='/projects'>{t('header.manageProjects')}</Link>
-                      </Button>
-                    </div>
-                  </>
-                ) : null}
+              <div className='flex min-h-0 flex-col gap-4 overflow-y-auto'>
+                <SidebarProvider
+                  className='min-h-0 flex-col'
+                  onClick={(event) => {
+                    if (event.target instanceof Element && event.target.closest('a')) setOpen(false)
+                  }}
+                >
+                  <WorkspaceNavigation />
+                </SidebarProvider>
               </div>
             </SheetContent>
           </Sheet>
