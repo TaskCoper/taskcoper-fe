@@ -1,14 +1,17 @@
 import { safeJsonParse } from './palette-shared'
+import type { AiSessionCookie, ImportAiSessionCookiesBody } from './types'
 
 export const AI_PROXY_GROUP = 'ai_proxy'
 
 export const AI_PROXY_MODELS_KEY = 'ai_proxy.models'
 export const AI_PROXY_FINGERPRINT_KEY = 'ai_proxy.fingerprint'
 export const AI_PROXY_BEHAVIOR_KEY = 'ai_proxy.behavior'
+export const AI_PROXY_COOKIES_KEY = 'ai_proxy.cookies'
 
 export const isAiProxyModelsKey = (key: string | null | undefined): boolean => key === AI_PROXY_MODELS_KEY
 export const isAiProxyFingerprintKey = (key: string | null | undefined): boolean => key === AI_PROXY_FINGERPRINT_KEY
 export const isAiProxyBehaviorKey = (key: string | null | undefined): boolean => key === AI_PROXY_BEHAVIOR_KEY
+export const isAiProxyCookiesKey = (key: string | null | undefined): boolean => key === AI_PROXY_COOKIES_KEY
 
 type JsonRecord = Record<string, unknown>
 
@@ -56,4 +59,50 @@ export const writeAiProxyDefinition = (definition: unknown, payload: JsonRecord,
   }
 
   return { ...outer, ...payload }
+}
+
+const toCookie = (name: unknown, value: unknown): AiSessionCookie | undefined => {
+  if (typeof name !== 'string' || typeof value !== 'string') return undefined
+
+  const trimmedName = name.trim()
+  const trimmedValue = value.trim()
+
+  return trimmedName && trimmedValue ? { name: trimmedName, value: trimmedValue } : undefined
+}
+
+const compactCookies = (items: Array<AiSessionCookie | undefined>): AiSessionCookie[] =>
+  items.filter((item): item is AiSessionCookie => item !== undefined)
+
+/**
+ * Giá trị `ai_proxy.cookies` thành body của API import cookie. Nhận cùng các dạng mà BE chấp nhận: chuỗi
+ * header `a=b; c=d`, mảng cookie xuất từ J2Team, `{ cookies: [...] }`, hoặc object phẳng `{ tên: giá trị }`.
+ * Không bóc được cookie nào thì trả mảng rỗng để BE từ chối bằng lỗi 400 thay vì FE lặng lẽ bỏ qua.
+ */
+export const parseAiProxyCookies = (raw: unknown): ImportAiSessionCookiesBody => {
+  const text = typeof raw === 'string' ? raw.trim() : ''
+
+  if (text.startsWith('[') || text.startsWith('{')) {
+    const parsed = safeJsonParse(text)
+    const list = Array.isArray(parsed) ? parsed : asRecord(parsed)?.cookies
+
+    if (Array.isArray(list)) {
+      return { cookies: compactCookies(list.map((item) => toCookie(asRecord(item)?.name, asRecord(item)?.value))) }
+    }
+
+    const flat = asRecord(parsed)
+
+    if (flat) {
+      return { cookies: compactCookies(Object.entries(flat).map(([name, value]) => toCookie(name, value))) }
+    }
+  }
+
+  return {
+    cookies: compactCookies(
+      text.split(';').map((pair) => {
+        const separator = pair.indexOf('=')
+
+        return separator > 0 ? toCookie(pair.slice(0, separator), pair.slice(separator + 1)) : undefined
+      })
+    )
+  }
 }

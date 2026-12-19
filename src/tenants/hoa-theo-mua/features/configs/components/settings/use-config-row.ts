@@ -94,7 +94,7 @@ export const useConfigRow = (config: Config): ConfigRowState => {
     mutationFn: (value: unknown) => {
       const group = resolveWriteGroup(config)
 
-      return configService.updateConfig({
+      return configService.saveConfigValue({
         id: config.id,
         body: {
           key: config.key,

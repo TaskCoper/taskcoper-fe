@@ -5,11 +5,14 @@ export const useGetProductLabels = () => {
   const {
     data: productLabels = [],
     isLoading: isLoadingProductLabels,
-    refetch: refetchProductLabels
+    refetch: refetchProductLabels,
+    isError: isProductLabelsError
   } = useQuery({
     queryKey: ['product-labels'],
-    queryFn: nhanhVNService.getProductLabels
+    queryFn: nhanhVNService.getProductLabels,
+    // Nhanh lỗi thì chỉ ô chọn này trống, không kéo sập cả trang config.
+    throwOnError: false
   })
 
-  return { productLabels, isLoadingProductLabels, refetchProductLabels }
+  return { productLabels, isLoadingProductLabels, refetchProductLabels, isProductLabelsError }
 }

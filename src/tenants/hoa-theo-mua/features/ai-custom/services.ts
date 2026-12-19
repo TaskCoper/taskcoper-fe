@@ -70,7 +70,7 @@ class GenerateAiCustomService extends BaseService {
     const { data } = await this.get<BasePaginationResponse<GeneratedFlowerDetail>>(
       `${this.generatedFlowersBaseUrl}?${query.toString()}`
     )
-    // BE chưa lọc theo generatedFlowerId nên phải tìm đúng id, không lấy phần tử đầu (sẽ ra mẫu khác).
+    // BE bản cũ bỏ qua generatedFlowerId nên vẫn phải tìm đúng id, không lấy phần tử đầu (sẽ ra mẫu khác).
     return data.value.items.find((item) => item.id === generatedFlowerId) ?? null
   }
 }
