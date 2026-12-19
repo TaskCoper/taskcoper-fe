@@ -15,6 +15,7 @@ import { isLockedAsyncConfigKey } from '../../locked-config-keys'
 import { isProductSignatureKey } from '../../signature-landing-palette'
 import { ConfigKind, InputType, type Config, type InputOption } from '../../types'
 import type { CreateConfigFormValues } from '../../validations'
+import ConfigErrorBoundary from '../shared/config-error-boundary'
 import { composeConfigBody, getGroupFromKey, useUnsavedCloseGuard } from './config-dialog-shared'
 import IsPublicField from './is-public-field'
 import UpdateConfigForm from './create-config-form'
@@ -47,7 +48,7 @@ export default function UpdateConfigDialog({
   const isSecret = config?.kind === ConfigKind.secret
   const canSyncOptions = !!onSyncOptions && !!config && isLocked
 
-  const isWideEditor = isProductSignatureKey(config?.key) && config?.value.inputType === InputType.json
+  const isWideEditor = isProductSignatureKey(config?.key) && config?.value?.inputType === InputType.json
 
   const handleReveal = () => {
     if (!config) return
@@ -80,7 +81,7 @@ export default function UpdateConfigDialog({
         value: {
           ...(config.value as CreateConfigFormValues['value']),
           group,
-          options: liveOptions ?? (config.value as CreateConfigFormValues['value']).options
+          options: liveOptions ?? (config.value as CreateConfigFormValues['value'] | undefined)?.options
         }
       })
     }
@@ -175,18 +176,26 @@ export default function UpdateConfigDialog({
             </div>
           )}
 
-          <FormProvider {...methods}>
-            <form id='update-config-form' onSubmit={methods.handleSubmit(onSubmit)} className='pb-4'>
-              <UpdateConfigForm
-                lockedFields={isLocked ? { key: true, options: true, kind: true } : undefined}
-                onPendingFileChange={setPendingFile}
-                valueLocked={isSecret && !isRevealed}
-                onSyncOptions={canSyncOptions ? handleSyncOptions : undefined}
-                isSyncingOptions={isSyncingOptions}
-              />
-              <IsPublicField control={methods.control} />
-            </form>
-          </FormProvider>
+          <ConfigErrorBoundary
+            key={config?.id}
+            configKey={config?.key ?? ''}
+            label={config?.value?.label}
+            resetKey={config}
+            className='mb-4'
+          >
+            <FormProvider {...methods}>
+              <form id='update-config-form' onSubmit={methods.handleSubmit(onSubmit)} className='pb-4'>
+                <UpdateConfigForm
+                  lockedFields={isLocked ? { key: true, options: true, kind: true } : undefined}
+                  onPendingFileChange={setPendingFile}
+                  valueLocked={isSecret && !isRevealed}
+                  onSyncOptions={canSyncOptions ? handleSyncOptions : undefined}
+                  isSyncingOptions={isSyncingOptions}
+                />
+                <IsPublicField control={methods.control} />
+              </form>
+            </FormProvider>
+          </ConfigErrorBoundary>
         </div>
 
         <DialogFooter className='border-t px-6 py-4'>

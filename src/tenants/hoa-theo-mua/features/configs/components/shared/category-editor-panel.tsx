@@ -2,6 +2,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/shared/utils'
 import type { ReactNode } from 'react'
 import type { Config } from '../../types'
+import ConfigErrorBoundary from './config-error-boundary'
 
 export interface CategoryEditorItem {
   key: string
@@ -33,7 +34,10 @@ export default function CategoryEditorPanel({
   const selected = items.find((item) => item.key === selectedKey) ?? items[0]
   if (!selected) return null
 
-  const labels = items.map((item) => item.config?.value?.label?.trim() || item.label)
+  const labels = items.map((item) => {
+    const label = item.config?.value?.label
+    return (typeof label === 'string' && label.trim()) || item.label
+  })
 
   return (
     <Tabs
@@ -74,7 +78,16 @@ export default function CategoryEditorPanel({
       )}
 
       <TabsContent value={selected.key} className={cn('flex min-w-0 flex-col', contentClassName)}>
-        {children(selected)}
+        {/* `key` để mỗi tab có boundary riêng: editor của tab này hỏng không làm tab khác hiện card lỗi theo. */}
+        <ConfigErrorBoundary
+          key={selected.key}
+          configKey={selected.key}
+          label={labels[items.indexOf(selected)]}
+          resetKey={selected.config}
+          className='m-4'
+        >
+          {children(selected)}
+        </ConfigErrorBoundary>
       </TabsContent>
 
       {footer}

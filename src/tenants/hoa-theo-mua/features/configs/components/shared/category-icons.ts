@@ -1,9 +1,11 @@
 import {
   Bike,
-  Building2,
-  Contact,
+  Bot,
   Briefcase,
+  Building2,
   CalendarDays,
+  Clock3,
+  Contact,
   CreditCard,
   FolderTree,
   GalleryHorizontalEnd,
@@ -22,7 +24,6 @@ import {
   Truck,
   Wallet,
   Warehouse,
-  Clock3,
   type LucideIcon
 } from 'lucide-react'
 import { type CategoryId } from '../../types'
@@ -54,6 +55,7 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
 
   postgen: Sparkles,
   imagegen: ImagePlus,
+  'ai-proxy': Bot,
 
   nhanhvn: Warehouse,
   ahamove: Bike,

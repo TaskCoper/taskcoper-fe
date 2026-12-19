@@ -222,6 +222,11 @@ export default function B2BServiceEditorPage() {
   const isValidSlug = (B2B_SERVICE_SLUGS as readonly string[]).includes(rawSlug ?? '')
   const slug = (isValidSlug ? rawSlug : B2B_SERVICE_SLUGS[0]) as B2BServiceSlug
 
+  // Slug lạ thì đưa URL về đúng dịch vụ đang mở, tránh sửa nhầm mà tưởng là trang khác.
+  useEffect(() => {
+    if (!isValidSlug) navigate(`/${HOA_THEO_MUA_ROUTE_PREFIX}/configs/b2b-service/${slug}`, { replace: true })
+  }, [isValidSlug, navigate, slug])
+
   const b2bServiceDocs = useMemo(
     () => loadedConfigs.filter((c) => matchesB2BServicesConfig(c) && !isB2BOverviewKey(c.key)),
     [loadedConfigs]
@@ -233,7 +238,7 @@ export default function B2BServiceEditorPage() {
 
   const overviewCta = useMemo(() => {
     const overviewConfig = loadedConfigs.find((c) => matchesB2BServicesConfig(c) && isB2BOverviewKey(c.key))
-    return (overviewConfig ? parseB2BOverview(overviewConfig.value.value) : defaultB2BOverview()).cta
+    return (overviewConfig ? parseB2BOverview(overviewConfig.value?.value) : defaultB2BOverview()).cta
   }, [loadedConfigs])
 
   // Các dịch vụ anh em (đã cấu hình) là nguồn cho danh sách "dịch vụ liên quan" ở sidebar.
@@ -242,7 +247,7 @@ export default function B2BServiceEditorPage() {
       b2bServiceDocs
         .filter((c) => b2bServicesKeySuffix(c.key) !== slug)
         .map((c) => {
-          const detail = parseB2BServiceDetail(c.value.value)
+          const detail = parseB2BServiceDetail(c.value?.value)
           return { slug: detail.slug, name: detail.card.name }
         }),
     [b2bServiceDocs, slug]
@@ -250,7 +255,7 @@ export default function B2BServiceEditorPage() {
 
   const contact = useMemo<PreviewContact>(() => {
     const find = (key: string) => {
-      const raw = loadedConfigs.find((c) => c.key === key)?.value.value
+      const raw = loadedConfigs.find((c) => c.key === key)?.value?.value
       return typeof raw === 'string' && raw.trim() ? raw : undefined
     }
     return { phone: find('contact.phone'), email: find('contact.email'), zaloUrl: find('contact.zalo') }
@@ -311,7 +316,7 @@ function B2BServiceEditor({
   const { save, isSaving } = useSaveB2BService()
 
   const [working, setWorking] = useState<Working>(() =>
-    toWorking(existingConfig ? parseB2BServiceDetail(existingConfig.value.value) : defaultB2BServiceDetail(slug))
+    toWorking(existingConfig ? parseB2BServiceDetail(existingConfig.value?.value) : defaultB2BServiceDetail(slug))
   )
   const [configLabel, setConfigLabel] = useState(
     () => existingConfig?.value.label ?? t('configsPage.b2bServicesDialog.configLabel', { slug })

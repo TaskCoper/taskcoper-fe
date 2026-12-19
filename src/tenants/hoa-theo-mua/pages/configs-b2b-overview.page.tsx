@@ -76,14 +76,14 @@ export default function B2BOverviewEditorPage() {
     }
     for (const config of b2bServicesConfigs) {
       if (isB2BOverviewKey(config.key)) continue
-      result[b2bServicesKeySuffix(config.key)] = parseB2BServiceDetail(config.value.value).card
+      result[b2bServicesKeySuffix(config.key)] = parseB2BServiceDetail(config.value?.value).card
     }
     return result
   }, [b2bServicesConfigs])
 
   const contact = useMemo<PreviewContact>(() => {
     const find = (key: string) => {
-      const raw = loadedConfigs.find((c) => c.key === key)?.value.value
+      const raw = loadedConfigs.find((c) => c.key === key)?.value?.value
       return typeof raw === 'string' && raw.trim() ? raw : undefined
     }
     return { phone: find('contact.phone'), email: find('contact.email'), zaloUrl: find('contact.zalo') }
@@ -119,7 +119,7 @@ function B2BOverviewEditor({
   const { save, isSaving } = useSaveB2BOverview()
 
   const [working, setWorking] = useState<B2BOverview>(() =>
-    overviewConfig ? parseB2BOverview(overviewConfig.value.value) : defaultB2BOverview()
+    overviewConfig ? parseB2BOverview(overviewConfig.value?.value) : defaultB2BOverview()
   )
   const [baseline, setBaseline] = useState(() => JSON.stringify(parseB2BOverview(working)))
   const [selected, setSelected] = useState<SectionId>('hero')

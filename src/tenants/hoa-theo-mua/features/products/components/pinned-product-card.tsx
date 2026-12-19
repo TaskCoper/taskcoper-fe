@@ -67,7 +67,7 @@ export function PinnedProductCard({
   const priceRow = (
     <div className={cn('flex items-baseline gap-2', isList ? '' : 'mt-1')}>
       <span className='font-bold text-primary'>
-        {price != null ? vndFormatter.format(price) : t('products.common.noData')}
+        {price != null ? vndFormatter.format(price) : t('products.common.noPrice')}
       </span>
       {oldPrice != null && oldPrice > (price ?? 0) && (
         <span className='text-xs text-muted-foreground line-through'>{vndFormatter.format(oldPrice)}</span>

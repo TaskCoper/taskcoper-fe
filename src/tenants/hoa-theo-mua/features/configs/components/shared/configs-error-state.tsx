@@ -25,13 +25,15 @@ export default function ConfigsErrorState({
     <div
       role='alert'
       className={cn(
-        'flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center',
+        'flex w-full flex-col items-center gap-4 rounded-xl border bg-card px-6 py-10 text-center',
         className
       )}
     >
-      <AlertTriangle className='size-6 text-muted-foreground' aria-hidden='true' />
+      <span className='flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive'>
+        <AlertTriangle className='size-6' aria-hidden='true' />
+      </span>
       <div className='space-y-1'>
-        <p className='text-sm font-medium'>{t('configsPage.error.title')}</p>
+        <p className='text-base font-semibold'>{t('configsPage.error.title')}</p>
         <p className='text-sm text-muted-foreground'>{t('configsPage.error.description')}</p>
       </div>
       <Button type='button' variant='outline' size='sm' onClick={onRetry} disabled={isRetrying}>

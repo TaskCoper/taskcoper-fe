@@ -126,5 +126,5 @@ jobs:
       profile: htm-dev
       tag: htm-dev-latest
       # htm-dev shares hoatheomua-be's dev host/network, so deploy on the hoatheomua runner.
-      run-on: hoatheomua
+      run-on: dev
     secrets: inherit

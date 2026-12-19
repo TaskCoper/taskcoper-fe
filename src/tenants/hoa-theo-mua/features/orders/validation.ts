@@ -5,7 +5,8 @@ export const updateOrderFormSchema = (t: TenantT) =>
   z.object({
     orderId: z.uuid(),
     trackingNumber: z.string().nullable(),
-    ahaMoveTrackingUrl: z.url(),
+    // Link này hiện thành thẻ <a> cho khách, chỉ nhận http/https.
+    ahaMoveTrackingUrl: z.url({ protocol: /^https?$/ }),
     shippingFee: z
       .string()
       .refine((value) => value.trim() !== '' && Number.isFinite(Number(value)) && Number(value) >= 0, {

@@ -228,7 +228,7 @@
       "updateImageHint": "Giữ ảnh hiện tại hoặc chọn ảnh PNG/JPG mới có dung lượng tối đa 10 MB.",
       "updateSubmit": "Lưu thay đổi",
       "words": "từ",
-      "createSuccess": "Thêm mẫu thiệp thành công.",
+      "createSuccess": "Đã thêm mẫu thiệp. Mẫu chưa được sử dụng - chọn \"Chuyển sang Đang sử dụng\" để khách thấy.",
       "createFailed": "Không thể thêm mẫu thiệp. Vui lòng thử lại.",
       "updateSuccess": "Cập nhật mẫu thiệp thành công.",
       "updateFailed": "Không thể cập nhật mẫu thiệp. Vui lòng thử lại.",
@@ -1696,6 +1696,7 @@
     "common": {
       "noCode": "Không có mã",
       "noData": "Không có",
+      "noPrice": "Chưa có giá",
       "unnamed": "Sản phẩm chưa đặt tên"
     },
     "action": {
@@ -2303,7 +2304,26 @@
     }
   },
   "configsPage": {
+    "aiProxy": {
+      "readOnly": "Chỉ xem",
+      "models": {
+        "title": "Model AI",
+        "defaultModel": "Model mặc định",
+        "imageGenModel": "Model tạo ảnh"
+      },
+      "fingerprint": {
+        "title": "Danh tính trình duyệt giả lập",
+        "impersonate": "Giả lập trình duyệt",
+        "userAgent": "User agent",
+        "deviceId": "Device ID"
+      },
+      "behavior": {
+        "title": "Xử lý hội thoại",
+        "deleteConversation": "Tự động xóa hội thoại"
+      }
+    },
     "category": {
+      "aiProxy": "Kết nối AI",
       "orderSlots": "Khung giờ nhận đơn",
       "banners": "Banner khuyến mãi",
       "productCollections": "Bộ sưu tập sản phẩm",
@@ -3246,6 +3266,11 @@
       "description": "Yêu cầu thất bại. Chưa có gì thay đổi - vui lòng thử lại.",
       "retry": "Thử lại"
     },
+    "brokenConfig": {
+      "title": "Config bị hỏng",
+      "description": "Dữ liệu của config này sai định dạng nên không hiển thị được. Các config khác vẫn dùng bình thường.",
+      "categoryDescription": "Có config trong mục này sai định dạng nên không hiển thị được. Các mục khác vẫn dùng bình thường."
+    },
     "nav": {
       "label": "Nhóm cấu hình",
       "searchPlaceholder": "Tìm nhóm và key…",
@@ -3407,6 +3432,7 @@
       "usageDescription": "Chỉ hiển thị các đơn đã thanh toán thành công.",
       "updated": "Cập nhật thành công.",
       "created": "Tạo thành công.",
+      "createdInactive": "Đã tạo voucher. Voucher đang tắt - bật \"Áp dụng\" để khách dùng được.",
       "generated": "Sinh mã thành công.",
       "apiNotice": "Đây là giao diện cơ bản. Quy tắc giảm giá, lượt sử dụng và điều kiện áp dụng sẽ kết nối sau khi BE hoàn chỉnh.",
       "types": {
@@ -3628,7 +3654,7 @@
       "remarks": "Ghi chú"
     },
     "filter": {
-      "searchPlaceholder": "Tìm theo tên khách hàng"
+      "searchPlaceholder": "Tìm theo tên, SĐT hoặc mã đơn"
     },
     "action": {
       "edit": "Chỉnh sửa đơn hàng",
@@ -3679,7 +3705,7 @@
     },
     "paymentMethod": {
       "1": "VA (BaoKim)",
-      "6": "VNPayQR (SePay)"
+      "6": "VietQR (SePay)"
     },
     "detail": {
       "tab": {
@@ -3727,8 +3753,10 @@
       "voucherApplyTo": "Voucher áp dụng cho",
       "discountAmount": "Giảm giá voucher",
       "remark": "Ghi chú",
-      "orderTime": "Thời gian đặt",
-      "tags": "Thẻ",
+      "orderTime": "Ngày giao",
+      "deliverAsap": "Giao sớm nhất trong ngày",
+      "cardsFee": "Thiệp (đã gồm trong tiền hàng)",
+      "tags": "Khung giờ giao",
       "customerName": "Tên khách hàng",
       "customerPhone": "SĐT khách hàng",
       "receiverName": "Tên người nhận",

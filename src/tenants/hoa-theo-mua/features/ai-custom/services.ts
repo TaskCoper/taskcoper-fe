@@ -65,12 +65,13 @@ class GenerateAiCustomService extends BaseService {
     const query = new URLSearchParams({
       generatedFlowerId,
       pageIndex: '1',
-      pageSize: '5'
+      pageSize: '100'
     })
     const { data } = await this.get<BasePaginationResponse<GeneratedFlowerDetail>>(
       `${this.generatedFlowersBaseUrl}?${query.toString()}`
     )
-    return data.value.items[0] ?? null
+    // BE chưa lọc theo generatedFlowerId nên phải tìm đúng id, không lấy phần tử đầu (sẽ ra mẫu khác).
+    return data.value.items.find((item) => item.id === generatedFlowerId) ?? null
   }
 }
 
