@@ -3755,6 +3755,18 @@
       "remark": "Ghi chú",
       "orderTime": "Ngày giao",
       "deliverAsap": "Giao sớm nhất trong ngày",
+      "fulfillmentFailed": {
+        "title": "Đã thanh toán nhưng chưa xử lý xong",
+        "hint": "Khách đã thanh toán, cần xử lý thủ công hoặc hoàn tiền.",
+        "paymentAfterCancel": "Tiền đã về sau khi đơn bị hủy. Cần hoàn tiền cho khách.",
+        "step": "Bước lỗi",
+        "reason": "Lý do",
+        "failedAt": "Thời điểm",
+        "steps": {
+          "DispatchDelivery": "Tạo đơn giao hàng",
+          "CreatePosOrder": "Đẩy đơn sang Nhanh"
+        }
+      },
       "cardsFee": "Thiệp (đã gồm trong tiền hàng)",
       "tags": "Khung giờ giao",
       "customerName": "Tên khách hàng",
