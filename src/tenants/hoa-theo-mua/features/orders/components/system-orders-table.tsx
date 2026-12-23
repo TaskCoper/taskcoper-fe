@@ -14,7 +14,8 @@ import SystemOrderEditDialog from './update-system-order-dialog'
 export function SystemOrdersTable() {
   const { t } = useTenantTranslation()
   const [editingOrder, setEditingOrder] = useState<SystemOrder | null>(null)
-  const { manualConfirmPayment, isConfirmingPayment, canConfirmPayment } = useManualConfirmPayment()
+  const { manualConfirmPayment, isConfirmingPayment, canConfirmPayment, canConfirmOrderPayment } =
+    useManualConfirmPayment()
   const columns = useMemo(
     () =>
       getSystemOrderColumns({
@@ -22,9 +23,10 @@ export function SystemOrdersTable() {
         onEdit: setEditingOrder,
         onConfirmPayment: manualConfirmPayment,
         isConfirmingPayment,
-        canConfirmPayment
+        canConfirmPayment,
+        canConfirmOrderPayment
       }),
-    [canConfirmPayment, isConfirmingPayment, manualConfirmPayment, t]
+    [canConfirmOrderPayment, canConfirmPayment, isConfirmingPayment, manualConfirmPayment, t]
   )
 
   const { page, limit } = useTableQueryParams({ columns, prefix: 'system-orders' })

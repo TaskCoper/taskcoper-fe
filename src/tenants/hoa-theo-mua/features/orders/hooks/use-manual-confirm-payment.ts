@@ -6,7 +6,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useRef } from 'react'
 import { toast } from 'sonner'
 import orderService from '../services'
-import { OrderStatus } from '../types'
+import { MANUAL_CONFIRM_PAYMENT_STATUSES, type OrderStatus } from '../types'
 import { vndFormatter } from '../utils'
 
 interface ManualConfirmPaymentOrder {
@@ -22,6 +22,11 @@ export const useManualConfirmPayment = () => {
   const { me } = useGetMe()
   const canConfirmPayment = me?.role === Role.Admin
   const confirmationInProgress = useRef(false)
+
+  const canConfirmOrderPayment = useCallback(
+    (status: OrderStatus) => canConfirmPayment && MANUAL_CONFIRM_PAYMENT_STATUSES.includes(status),
+    [canConfirmPayment]
+  )
 
   const { mutateAsync, isPending: isConfirmingPayment } = useMutation({
     mutationFn: orderService.manualConfirmPayment,
@@ -39,7 +44,7 @@ export const useManualConfirmPayment = () => {
 
   const manualConfirmPayment = useCallback(
     async (order: ManualConfirmPaymentOrder) => {
-      if (!canConfirmPayment || order.status !== OrderStatus.Pending || confirmationInProgress.current) return
+      if (!canConfirmOrderPayment(order.status) || confirmationInProgress.current) return
 
       // Cover both the confirmation dialog and the request, including cache refresh.
       confirmationInProgress.current = true
@@ -60,8 +65,8 @@ export const useManualConfirmPayment = () => {
         confirmationInProgress.current = false
       }
     },
-    [canConfirmPayment, confirm, mutateAsync, t]
+    [canConfirmOrderPayment, confirm, mutateAsync, t]
   )
 
-  return { manualConfirmPayment, isConfirmingPayment, canConfirmPayment }
+  return { manualConfirmPayment, isConfirmingPayment, canConfirmPayment, canConfirmOrderPayment }
 }

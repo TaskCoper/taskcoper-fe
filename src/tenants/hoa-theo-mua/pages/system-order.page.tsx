@@ -24,6 +24,7 @@ import {
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { HOA_THEO_MUA_ROUTE_PREFIX } from '../config'
+import { useGetOrderTags } from '../features/configs/hooks/use-get-order-tags'
 import { FulfillmentFailedNotice } from '../features/orders/components/detail/fulfillment-failed-notice'
 import { OrderItemsTable } from '../features/orders/components/detail/order-items'
 import {
@@ -35,7 +36,6 @@ import {
   type DetailRow
 } from '../features/orders/components/detail/parts'
 import UpdateSystemOrderDialog from '../features/orders/components/update-system-order-dialog'
-import { useGetOrderTags } from '../features/configs/hooks/use-get-order-tags'
 import { useGetSystemOrder } from '../features/orders/hooks/use-get-system-order'
 import { useManualConfirmPayment } from '../features/orders/hooks/use-manual-confirm-payment'
 import { OrderStatus, OrderStatusLabel, OrderStatusStyle } from '../features/orders/types'
@@ -50,7 +50,7 @@ export default function SystemOrderPage() {
 
   const { systemOrder: order, isGettingSystemOrder } = useGetSystemOrder({ id })
   const { orderTagsConfig } = useGetOrderTags()
-  const { manualConfirmPayment, isConfirmingPayment, canConfirmPayment } = useManualConfirmPayment()
+  const { manualConfirmPayment, isConfirmingPayment, canConfirmOrderPayment } = useManualConfirmPayment()
 
   const [isEditing, setIsEditing] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -96,7 +96,7 @@ export default function SystemOrderPage() {
   const orderCode = order.orderId?.split('-')[0]?.toUpperCase() ?? ''
   const customerName = order.fullName?.trim() || t('systemOrders.detail.untitled')
   const isPaid = order.status === OrderStatus.Paid || order.status === OrderStatus.FulfillmentFailed
-  const canConfirmOrderPayment = canConfirmPayment && order.status === OrderStatus.Pending && !order.transaction
+  const showConfirmPayment = canConfirmOrderPayment(order.status)
   const statusText = OrderStatusLabel[order.status] ? t(OrderStatusLabel[order.status]) : order.status
   const statusStyle = OrderStatusStyle[order.status] ?? OrderStatusStyle[OrderStatus.Pending]
   const itemCount = items.reduce((sum, item) => sum + (item.number ?? 0), 0)
@@ -332,7 +332,7 @@ export default function SystemOrderPage() {
                 {linkCopied ? <CheckIcon className='size-3.5 text-emerald-500' /> : <Link2Icon className='size-3.5' />}
                 {linkCopied ? t('systemOrders.detail.copied') : t('systemOrders.detail.share')}
               </Button>
-              {canConfirmOrderPayment && (
+              {showConfirmPayment && (
                 <Button
                   variant='outline'
                   size='sm'
@@ -489,7 +489,7 @@ export default function SystemOrderPage() {
 
           {/* Payment */}
           <TabsContent value='payment' className='mt-0 space-y-8'>
-            {canConfirmOrderPayment && (
+            {showConfirmPayment && (
               <DetailSection
                 title={t('systemOrders.action.paymentExceptionTitle')}
                 description={t('systemOrders.action.paymentExceptionDescription')}

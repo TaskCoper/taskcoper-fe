@@ -11,6 +11,11 @@ export const OrderStatus = {
 
 export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
 
+export const MANUAL_CONFIRM_PAYMENT_STATUSES: readonly OrderStatus[] = [
+  OrderStatus.Pending,
+  OrderStatus.FulfillmentFailed
+]
+
 export const OrderStatusLabel: Record<OrderStatus, I18nKey> = {
   [OrderStatus.Paid]: 'orders.status.paid' as I18nKey,
   [OrderStatus.FulfillmentFailed]: 'orders.status.fulfillmentFailed' as I18nKey,

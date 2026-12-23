@@ -2,7 +2,6 @@ import { DataTableColumnHeader } from '@/components/data-table/data-table-column
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Spinner } from '@/components/ui/spinner'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +9,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import { Spinner } from '@/components/ui/spinner'
 import { formatDateTime } from '@/lib/date'
 import type { TenantT } from '@/lib/i18n/use-tenant-translation'
 import { cn } from '@/shared/utils'
@@ -64,13 +64,15 @@ export const getSystemOrderColumns = ({
   onEdit,
   onConfirmPayment,
   isConfirmingPayment,
-  canConfirmPayment
+  canConfirmPayment,
+  canConfirmOrderPayment
 }: {
   t: TenantT
   onEdit: (order: SystemOrder) => void
   onConfirmPayment: (order: SystemOrder) => void
   isConfirmingPayment: boolean
   canConfirmPayment: boolean
+  canConfirmOrderPayment: (status: OrderStatus) => boolean
 }): ColumnDef<SystemOrder>[] => {
   return [
     {
@@ -320,7 +322,7 @@ export const getSystemOrderColumns = ({
 
         return (
           <div className='flex items-center justify-end gap-0.5'>
-            {canConfirmPayment && order.status === OrderStatus.Pending && (
+            {canConfirmOrderPayment(order.status) && (
               <Button
                 type='button'
                 variant='outline'
